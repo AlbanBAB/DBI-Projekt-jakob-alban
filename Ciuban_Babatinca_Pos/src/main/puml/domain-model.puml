@@ -1,46 +1,95 @@
 @startuml
 
-hide attributes
+'hide attributes
 hide methods
+
+skinparam class {
+    BackgroundColor lightblue
+    ArrowColor mediumslateblue
+    BorderColor darkviolet
+    FontColor darkviolet
+    FontStyle bold
+}
+
 
 
 'Entities
 
-class Fahrzeug
+entity Auto <<Entity>> {
+    - id: Long
+    - kennzeichen: Kennzeichen
+    - besitzer: Person
+    - garantie: Garantie
+}
 
-class Auto
-'erbt von Fahrzeug
+entity Garage <<Entity>> {
+    - id: Long
+    - bezeichnung: String
+    - aufsicht: Mitarbeiter
+    - garagenplaetze
+}
 
-class Motorrad
-'erbt von Fahrzeug
-
-class Garage
-'
 Garage o-- Auto
-
-
-class Ausstellung
-'Ort der Ausstellung, hat die verschiedenen Garagen
 
 class Person
 
-class Mitarbeiter
+entity Mitarbeiter <<Entity>>{
+    - id: long
+    - aufgabe: MitarbeiterTyp
+
+}
 'erbt von Person
 
-class Kaeufer
+entity Kaeufer <<Entity>> {
+    - id: long
+    - adresse: Adresse
+}
 'erbt von Person
 
-class Vertrag
+entity Vertrag <<Entity>> {
+    - id: long
+    -
+}
 
-class Bewertung
 
 
-'ValueObjects
-class Adresse
+' ValueObjects
+class Adresse <<ValueObject>> {
+    - ort: String
+    - plz: String
+    - strasse: String
+    - hausnr: int
+}
 
-class Marke
+class Marke <<Value Object>> {
+}
 
-class Modell
+class Modell <<ValueObject>>
 
+
+' RichTypes
+class Kennzeichen <<RichType>> {
+    - kennzeichen: String
+    }
+
+class Baujahr <<RichType>> {
+    - baujahr: int
+}
+
+class Garantie <<RichType>> {
+    - gueltigBis: LocalDate
+}
+
+
+' Enum
+enum MitarbeiterTyp <<enum>>{
+    MECHANIKER
+    AUFSICHT
+    VERKAEUFER
+    PUTZKRAFT
+    SERVICE
+    MANAGER
+}
+Mitarbeiter --> MitarbeiterTyp : hat Aufgabe
 
 @enduml
