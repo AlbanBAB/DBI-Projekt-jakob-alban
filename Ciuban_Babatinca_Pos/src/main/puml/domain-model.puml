@@ -1,0 +1,46 @@
+@startuml
+
+hide attributes
+hide methods
+
+
+'Entities
+
+class Fahrzeug
+
+class Auto
+'erbt von Fahrzeug
+
+class Motorrad
+'erbt von Fahrzeug
+
+class Garage
+'
+Garage o-- Auto
+
+
+class Ausstellung
+'Ort der Ausstellung, hat die verschiedenen Garagen
+
+class Person
+
+class Mitarbeiter
+'erbt von Person
+
+class Kaeufer
+'erbt von Person
+
+class Vertrag
+
+class Bewertung
+
+
+'ValueObjects
+class Adresse
+
+class Marke
+
+class Modell
+
+
+@enduml
