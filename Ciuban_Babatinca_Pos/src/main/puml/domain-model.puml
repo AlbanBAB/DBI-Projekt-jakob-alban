@@ -22,6 +22,7 @@ entity Auto <<Entity>> {
     - garantie: LocalDate
     - farbe: String
     - vorbesitzer: int
+    - modell: Modell
 }
 
 
@@ -154,6 +155,7 @@ Mitarbeiter --> Vertrag : VERKAEUFER
 
 Kaeufer --> Adresse : hat
 Garage --> Adresse : hat
+Auto --> Modell : hat
 
 
 @enduml
