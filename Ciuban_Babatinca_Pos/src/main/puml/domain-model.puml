@@ -4,7 +4,7 @@
 hide methods
 
 skinparam class {
-    BackgroundColor lightblue
+    BackgroundColor #FFEFF7
     ArrowColor mediumslateblue
     BorderColor darkviolet
     FontColor darkviolet
@@ -16,25 +16,42 @@ skinparam class {
 'Entities
 
 entity Auto <<Entity>> {
-    - id: Long
+    - id: long
     - kennzeichen: Kennzeichen
     - besitzer: Person
-    - garantie: Garantie
+    - garantie: LocalDate
+    - farbe: String
+    - vorbesitzer: int
 }
 
+
 entity Garage <<Entity>> {
-    - id: Long
+    - id: long
+    - adresse: Adresse
     - bezeichnung: String
     - aufsicht: Mitarbeiter
-    - garagenplaetze
+    - garagenplaetze: int
+
 }
 
 Garage o-- Auto
 
-class Person
+class Person <<Entity>> {
+    - id: long
+    - geburtsdatum: LocalDate
+    - firstname: String
+    - lastname: String
+    - telefonnummer: Telefonnummer
+    - email: Email
+}
 
 entity Mitarbeiter <<Entity>>{
     - id: long
+    - geburtsdatum: LocalDate
+    - firstname: String
+    - lastname: String
+    - telefonnummer: Telefonnummer
+    - email: Email
     - aufgabe: MitarbeiterTyp
 
 }
@@ -42,14 +59,22 @@ entity Mitarbeiter <<Entity>>{
 
 entity Kaeufer <<Entity>> {
     - id: long
+    - geburtsdatum: LocalDate
+    - firstname: String
+    - lastname: String
+    - telefonnummer: Telefonnummer
+    - email: Email
     - adresse: Adresse
 }
 'erbt von Person
 
 entity Vertrag <<Entity>> {
     - id: long
-    -
+    - auto: Auto
+    - kaeufer: Kaeufer
+    - verkaeufer: Mitarbeiter
 }
+
 
 
 
@@ -61,10 +86,15 @@ class Adresse <<ValueObject>> {
     - hausnr: int
 }
 
-class Marke <<Value Object>> {
-}
 
-class Modell <<ValueObject>>
+class Modell <<ValueObject>>{
+    - marke: String
+    - modell: String
+    - leistung: String
+    - karosserie: Karosserie
+    - sitze: int
+    - getriebe: Getriebe
+}
 
 
 ' RichTypes
@@ -72,12 +102,12 @@ class Kennzeichen <<RichType>> {
     - kennzeichen: String
     }
 
-class Baujahr <<RichType>> {
-    - baujahr: int
+class Telefonnummer <<RichType>> {
+    - telefonnummer: String
 }
 
-class Garantie <<RichType>> {
-    - gueltigBis: LocalDate
+class Email <<RichType>> {
+    - email: String
 }
 
 
@@ -90,6 +120,40 @@ enum MitarbeiterTyp <<enum>>{
     SERVICE
     MANAGER
 }
+
+enum Karosserie <<enum>> {
+    LIMOUSINE
+    COUPE
+    CABRIO
+    KOMPAKT
+    SUV
+    SONSTIGE
+}
+
+enum Getriebe <<enum>> {
+    SCHALTER
+    AUTOMATISCH
+}
+
+
+
 Mitarbeiter --> MitarbeiterTyp : hat Aufgabe
+
+Person <|-- Mitarbeiter
+Person <|-- Kaeufer
+Kennzeichen ..> Auto : > Embedded
+Telefonnummer ..> Person : > Embedded
+Email ..> Person : > Embedded
+Garage --> Mitarbeiter : AUFSICHT
+Auto --> Vertrag : 1
+Vertrag --> Kaeufer : 1
+
+Modell --> Karosserie : karosserie
+Modell --> Getriebe : getriebe
+Mitarbeiter --> Vertrag : VERKAEUFER
+
+Kaeufer --> Adresse : hat
+Garage --> Adresse : hat
+
 
 @enduml
