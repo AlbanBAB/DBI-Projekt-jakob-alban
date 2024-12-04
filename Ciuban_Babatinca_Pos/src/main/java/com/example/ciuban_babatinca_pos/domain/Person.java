@@ -1,7 +1,10 @@
 package com.example.ciuban_babatinca_pos.domain;
 
+import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,12 +20,14 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name="Person")
-public class Person extends AbstractPersistable<Long> {
-
+public class Person  {
+    @EmbeddedId
+    private PersonId id;
     private String vorname;
     private String nachname;
     private LocalDate Geburtsdatum;
     // private Telefonnummer telefonnummer;
     // Email: email
 
+    public record PersonId (@GeneratedValue @NotNull Long id) {}
 }
