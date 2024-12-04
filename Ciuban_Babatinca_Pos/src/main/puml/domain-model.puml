@@ -147,7 +147,7 @@ Telefonnummer ..> Person : > Embedded
 Email ..> Person : > Embedded
 Garage --> Mitarbeiter : AUFSICHT
 Auto --> Vertrag : 1
-Vertrag --> Kaeufer : 1
+Vertrag -up-> Kaeufer : 1
 
 Modell --> Karosserie : karosserie
 Modell --> Getriebe : getriebe

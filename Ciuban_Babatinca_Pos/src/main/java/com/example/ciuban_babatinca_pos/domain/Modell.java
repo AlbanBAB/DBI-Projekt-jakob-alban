@@ -1,4 +1,4 @@
-package domain;
+package com.example.ciuban_babatinca_pos.domain;
 
 import jakarta.persistence.Embeddable;
 
