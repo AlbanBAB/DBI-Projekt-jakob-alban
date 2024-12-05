@@ -1,4 +1,11 @@
 package com.example.ciuban_babatinca_pos.persistence;
 
-public class PersonRepository {
+import com.example.ciuban_babatinca_pos.domain.Person;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface PersonRepository extends JpaRepository<Person, Long> {
+
+
 }

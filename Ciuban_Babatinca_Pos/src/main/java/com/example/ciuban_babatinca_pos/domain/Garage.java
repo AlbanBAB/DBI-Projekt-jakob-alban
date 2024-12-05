@@ -1,7 +1,7 @@
 package com.example.ciuban_babatinca_pos.domain;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,13 +15,21 @@ import org.springframework.data.jpa.domain.AbstractPersistable;
 
 @Entity
 @Table(name="Garage")
-public class Garage extends AbstractPersistable<Long> {
+public class Garage {
 
 
+    @EmbeddedId
+    private GarageID id;
 
     private String bezeichnung;
     private int plaetze;
 
-    //public Adresse adresse
-    //public Mitarbeiter aufsicht
+    //private Adresse adresse
+    //private Mitarbeiter aufsicht
+
+
+    @Embeddable
+
+    public record GarageID(@GeneratedValue @NotNull Long id) {
+    }
 }
