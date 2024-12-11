@@ -22,11 +22,13 @@ public class Auto {
     @EmbeddedId
     private AutoId autoId;
 
+    @Embedded
+    private Kennzeichen kennzeichen;
+
     private LocalDate garantie;
     private String farbe;
     private int vorbesitzer;
     //public modell Modell;
-    //public Kennzeichen kennzeichen;
     //public Kauefer besitzer;
 
     private record AutoId(@NotNull @GeneratedValue long id) {
