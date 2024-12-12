@@ -1,6 +1,7 @@
 package com.example.ciuban_babatinca_pos.domain;
 
 import com.example.ciuban_babatinca_pos.persistence.Converter.KennzeichenConverter;
+import com.fasterxml.jackson.databind.jsonschema.JsonSerializableSchema;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -18,7 +19,7 @@ import java.time.LocalDate;
 @Builder
 
 @Entity
-@Table(name = "auto")
+@Table(name = "autos")
 public class Auto {
 
     @EmbeddedId
@@ -30,8 +31,13 @@ public class Auto {
     private LocalDate garantie;
     private String farbe;
     private int vorbesitzer;
-    //public modell Modell;
-    //public Kauefer besitzer;
+
+    @Embedded
+    private Modell modell;
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(foreignKey = @ForeignKey(name = "FK_autos_2_kaeufer"))
+    public Kaeufer besitzer;
 
     private record AutoId(@NotNull @GeneratedValue long id) {
     }

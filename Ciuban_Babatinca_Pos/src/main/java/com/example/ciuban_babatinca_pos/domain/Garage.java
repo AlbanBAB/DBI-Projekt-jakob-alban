@@ -14,9 +14,8 @@ import org.springframework.data.jpa.domain.AbstractPersistable;
 @Builder
 
 @Entity
-@Table(name="Garage")
+@Table(name="garagen")
 public class Garage {
-
 
     @EmbeddedId
     private GarageID id;
@@ -24,12 +23,15 @@ public class Garage {
     private String bezeichnung;
     private int plaetze;
 
-    //private Adresse adresse
-    //private Mitarbeiter aufsicht
+    @Embedded
+    private Adresse adresse;
+
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(foreignKey = @ForeignKey(name = "FK_garage_2_mitarbeiter"))
+    private Mitarbeiter aufsicht;
 
 
     @Embeddable
-
     public record GarageID(@GeneratedValue @NotNull Long id) {
     }
 }

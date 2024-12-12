@@ -1,5 +1,6 @@
 package com.example.ciuban_babatinca_pos.domain;
 
+import com.example.ciuban_babatinca_pos.persistence.Converter.EmailConverter;
 import com.example.ciuban_babatinca_pos.persistence.Converter.MitarbeiterTypConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -17,18 +18,13 @@ import java.time.LocalDate;
 @Builder
 
 @Entity
-@Table(name="Mitarbeiter")
-public class Mitarbeiter {
-    @EmbeddedId
-    private MitarbeiterID id;
-    private String vorname;
-    private String nachname;
-    private LocalDate geburtsdatum;
-    // Email email
+@Table(name="mitarbeiter")
+public class Mitarbeiter extends Person{
+
+    @Convert(converter = EmailConverter.class)
+    private Email email;
+
     @Column(columnDefinition = MitarbeiterTypConverter.COLUMN_DEFINITION)
-    MitarbeiterTyp Mitarbeiter;
+    private MitarbeiterTyp Mitarbeiter;
 
-
-    @Embeddable
-    public record MitarbeiterID(@GeneratedValue @NotNull Long id){}
 }

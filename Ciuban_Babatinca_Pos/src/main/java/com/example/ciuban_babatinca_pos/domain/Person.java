@@ -18,13 +18,17 @@ import java.time.LocalDate;
 @Builder
 
 @Entity
-@Table(name="Person")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@Table (name = "personen")
 public class Person  {
+
     @EmbeddedId
     private PersonId id;
+
     private String vorname;
     private String nachname;
     private LocalDate Geburtsdatum;
+
     @Convert(converter = TelefonnummerConverter.class)
     private Telefonnummer telefonnummer;
     @Convert(converter = EmailConverter.class)
