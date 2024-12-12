@@ -2,35 +2,37 @@ package com.example.ciuban_babatinca_pos.domain;
 
 import com.example.ciuban_babatinca_pos.persistence.Converter.GetriebeConverter;
 import com.example.ciuban_babatinca_pos.persistence.Converter.KarosserieConverter;
-import com.example.ciuban_babatinca_pos.persistence.Converter.MitarbeiterTypConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import org.springframework.boot.Banner;
 
 @Embeddable
-public class Modell {
-
-    private String marke;
-    private String modell;
-    private String leistung;
-    private int sitze;
-    @Column(columnDefinition = KarosserieConverter.COLUMN_DEFINITION)
-    private Karosserie karosserie;
-    @Column(columnDefinition = GetriebeConverter.COLUMN_DEFINITION)
-    private Getriebe getriebe;
-
-    //private final Karosserie karosserie;
-    //private final Getriebe getriebe;
-
-    // Konstruktor muss später erneuert werden
-    public Modell(String marke, String modell, String leistung, int sitze) {
-        this.marke = marke;
-        this.modell = modell;
-        this.leistung = leistung;
-        this.sitze = sitze;
+public record Modell(String marke, String modell, int leistung, int sitze, Karosserie karosserie, Getriebe getriebe) {
+    public Modell {
+        if (marke == null || modell == null || karosserie == null || getriebe == null) {
+            throw ModellException.forNullValues();
+        }
+        if(!marke.matches("[a-zA-Z]*")){
+            throw ModellException.forInvalidCharsMarke();
+        }
+        if(!modell.matches("[a-zA-Z0-9]*")){
+            throw ModellException.forInvalidCharsModell();
+        }
+        if(leistung < 5){
+            throw ModellException.forInvalidLeistung();
+        }
+        if(sitze < 1 || sitze > 7){
+            throw ModellException.forInvalidSitze();
+        }
     }
 
-    //no-arg Konstruktor
-    public Modell() {
+    public static class ModellException extends RuntimeException {
+        private ModellException(String message) {super(message);}
 
+        static ModellException forNullValues(){return new ModellException("Kein Wert darf null betragen");}
+        static ModellException forInvalidCharsMarke(){return new ModellException("Marke darf nur Buchstaben beinhalten");}
+        static ModellException forInvalidCharsModell(){return new ModellException("Modell darf keine Sonderzeichen beinhalten");}
+        static ModellException forInvalidLeistung(){return new ModellException("Leistung muss mindestens 5PS betragen");}
+        static ModellException forInvalidSitze(){return new ModellException("Es gibt min 1 und max 7 Sitze");}
     }
 }

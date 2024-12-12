@@ -9,13 +9,13 @@ public record Adresse(String ort, String plz, String strasse, String hausnr) {
         if (ort == null || plz == null || strasse == null || hausnr == null) {
             throw AdresseException.forNullValues();
         }
-        if (!ort.matches("[a-zA-ZäöüÄÖÜß]*")) {
+        if (!ort.matches("[a-zA-Z]*")) {
             throw AdresseException.forInvalidCharactersOrt();
         }
         if (!plz.matches("^[a-zA-Z0-9]+$")) {
             throw AdresseException.forInvalidCharactersPlz();
         }
-        if (!strasse.matches("[a-zA-ZäöüÄÖÜß]*")) {
+        if (!strasse.matches("[a-zA-Z]*")) {
             throw AdresseException.forInvalidCharactersStrasse();
         }
         if (!hausnr.matches("^[a-zA-Z0-9]+$")) {
