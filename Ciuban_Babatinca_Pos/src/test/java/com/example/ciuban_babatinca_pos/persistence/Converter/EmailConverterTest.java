@@ -1,11 +1,14 @@
 package com.example.ciuban_babatinca_pos.persistence.Converter;
 
 import com.example.ciuban_babatinca_pos.domain.Email;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class EmailConverterTest {
     private EmailConverter converter = new EmailConverter();
 

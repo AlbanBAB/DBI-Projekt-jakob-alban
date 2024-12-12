@@ -1,11 +1,13 @@
 package com.example.ciuban_babatinca_pos.persistence.Converter;
 
 import com.example.ciuban_babatinca_pos.domain.Kennzeichen;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class KennzeichenConverterTest {
 
     private KennzeichenConverter converter = new KennzeichenConverter();
