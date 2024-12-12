@@ -14,8 +14,6 @@ import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
-@Builder
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -25,14 +23,23 @@ public class Person  {
     @EmbeddedId
     private PersonId id;
 
-    private String vorname;
-    private String nachname;
-    private LocalDate Geburtsdatum;
+    protected String vorname;
+    protected String nachname;
+    protected LocalDate geburtsdatum;
 
     @Convert(converter = TelefonnummerConverter.class)
-    private Telefonnummer telefonnummer;
+    protected Telefonnummer telefonnummer;
     @Convert(converter = EmailConverter.class)
-    private  Email email;
+    protected  Email email;
 
     public record PersonId (@GeneratedValue @NotNull Long id) {}
+
+
+    public Person(String vorname, String nachname, LocalDate geb, Telefonnummer tel, Email email) {
+        this.vorname = vorname;
+        this.nachname = nachname;
+        this.geburtsdatum = geb;
+        this.telefonnummer = tel;
+        this.email = email;
+    }
 }

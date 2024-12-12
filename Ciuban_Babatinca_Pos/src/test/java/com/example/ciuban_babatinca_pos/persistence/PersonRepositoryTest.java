@@ -34,12 +34,7 @@ class PersonRepositoryTest {
              geburtsdatum = LocalDate.of(1990, 1, 1);
              telefonnummer = new Telefonnummer("+430123456789");
              email = new Email("klaus@gmail.com");
-             person = Person.builder().
-                     vorname(vorname)
-                     .nachname(nachname)
-                     .telefonnummer(telefonnummer)
-                     .email(email)
-                     .build();
+             person = new Person(vorname, nachname, geburtsdatum, telefonnummer, email);
 
      }
     @Test

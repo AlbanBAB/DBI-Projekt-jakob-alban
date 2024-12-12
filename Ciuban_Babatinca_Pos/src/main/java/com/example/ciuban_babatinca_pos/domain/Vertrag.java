@@ -1,9 +1,6 @@
 package com.example.ciuban_babatinca_pos.domain;
 
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,13 +14,22 @@ import org.springframework.data.jpa.domain.AbstractPersistable;
 @Builder
 
 @Entity
-@Table(name="vertrag")
+@Table(name="vertraege")
 public class Vertrag  {
     @EmbeddedId
     private VertragId id;
-    // Auto auto
-    // Kaeufer kaeufer
-    // Mitarbeiter verkauefer
+
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(foreignKey = @ForeignKey(name = "FK_vertrag_2_auto"))
+    public Auto auto;
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(foreignKey = @ForeignKey(name = "FK_vertraege_2_kaeufer"))
+    public Kaeufer kaeufer;
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(foreignKey = @ForeignKey(name = "FK_vertraege_2_verkaeufer"))
+    public Mitarbeiter verkaeufer;
 
 
     public record VertragId (@GeneratedValue @NotNull Long id){}

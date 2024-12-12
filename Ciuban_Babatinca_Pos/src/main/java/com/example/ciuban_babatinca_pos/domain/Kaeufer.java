@@ -15,21 +15,21 @@ import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
-@Builder
+
 
 @Entity
-@Table(name="kaeufer")
 public class Kaeufer extends Person {
-
-
-    @Convert(converter = TelefonnummerConverter.class)
-    private Telefonnummer telefonnummer;
-    @Convert(converter = EmailConverter.class)
-    private Email email;
 
     @Embedded
     private Adresse adresse;
+
+    public Kaeufer(String vorname, String nachname, Telefonnummer tel, Email email, Adresse adresse){
+        this.vorname = vorname;
+        this.nachname = nachname;
+        this.telefonnummer = tel;
+        this.email = email;
+        this.adresse=adresse;
+    }
 
 
 

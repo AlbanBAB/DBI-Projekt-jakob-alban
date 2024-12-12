@@ -14,17 +14,18 @@ import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
-@Builder
 
 @Entity
-@Table(name="mitarbeiter")
 public class Mitarbeiter extends Person{
 
-    @Convert(converter = EmailConverter.class)
-    private Email email;
-
     @Column(columnDefinition = MitarbeiterTypConverter.COLUMN_DEFINITION)
-    private MitarbeiterTyp Mitarbeiter;
+    private MitarbeiterTyp mitarbeiterTyp;
 
+    public Mitarbeiter(String vorname, String nachname, Telefonnummer tel, Email email, MitarbeiterTyp typ) {
+        this.vorname = vorname;
+        this.nachname = nachname;
+        this.telefonnummer = tel;
+        this.email = email;
+        this.mitarbeiterTyp = typ;
+    }
 }
