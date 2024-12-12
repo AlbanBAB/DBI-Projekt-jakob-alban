@@ -1,9 +1,8 @@
 package com.example.ciuban_babatinca_pos.domain;
 
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Table;
+import com.example.ciuban_babatinca_pos.persistence.Converter.EmailConverter;
+import com.example.ciuban_babatinca_pos.persistence.Converter.TelefonnummerConverter;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,8 +25,10 @@ public class Person  {
     private String vorname;
     private String nachname;
     private LocalDate Geburtsdatum;
-    // private Telefonnummer telefonnummer;
-    // Email: email
+    @Convert(converter = TelefonnummerConverter.class)
+    private Telefonnummer telefonnummer;
+    @Convert(converter = EmailConverter.class)
+    private  Email email;
 
     public record PersonId (@GeneratedValue @NotNull Long id) {}
 }
