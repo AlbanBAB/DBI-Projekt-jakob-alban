@@ -32,5 +32,4 @@ public class Kaeufer extends Person {
     }
 
 
-
 }
