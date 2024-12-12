@@ -1,5 +1,6 @@
 package com.example.ciuban_babatinca_pos.domain;
 
+import com.example.ciuban_babatinca_pos.persistence.Converter.MitarbeiterTypConverter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -24,7 +25,8 @@ public class Mitarbeiter {
     private String nachname;
     private LocalDate geburtsdatum;
     // Email email
-    // aufgabe Mitarbeitertyp
+    @Column(columnDefinition = MitarbeiterTypConverter.COLUMN_DEFINITION)
+    MitarbeiterTyp Mitarbeiter;
 
 
     @Embeddable
