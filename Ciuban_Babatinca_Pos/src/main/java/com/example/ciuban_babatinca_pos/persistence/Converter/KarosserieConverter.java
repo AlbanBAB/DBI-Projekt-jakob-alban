@@ -12,7 +12,6 @@ import java.util.Optional;
 import static com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp.AUFSICHT;
 
 @Converter(autoApply = true)
-
 public class KarosserieConverter implements AttributeConverter <Karosserie, Character> {
 
 
