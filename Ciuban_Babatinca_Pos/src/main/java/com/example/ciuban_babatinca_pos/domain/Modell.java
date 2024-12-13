@@ -3,11 +3,12 @@ package com.example.ciuban_babatinca_pos.domain;
 import com.example.ciuban_babatinca_pos.persistence.Converter.GetriebeConverter;
 import com.example.ciuban_babatinca_pos.persistence.Converter.KarosserieConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Embeddable;
 import org.springframework.boot.Banner;
 
 @Embeddable
-public record Modell(String marke, String modell, int leistung, int sitze, Karosserie karosserie, Getriebe getriebe) {
+public record Modell(String marke, String modell, int leistung, int sitze, @Convert(converter = KarosserieConverter.class) Karosserie karosserie, Getriebe getriebe) {
     public Modell {
         if (marke == null || modell == null || karosserie == null || getriebe == null) {
             throw ModellException.forNullValues();
