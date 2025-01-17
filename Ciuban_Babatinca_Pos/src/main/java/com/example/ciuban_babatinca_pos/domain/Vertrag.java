@@ -32,5 +32,5 @@ public class Vertrag  {
     public Mitarbeiter verkaeufer;
 
 
-    public record VertragId (@GeneratedValue @NotNull Long id){}
+    public static record VertragId (@GeneratedValue @NotNull Long id){}
 }

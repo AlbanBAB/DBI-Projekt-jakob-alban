@@ -32,6 +32,6 @@ public class Garage {
 
 
     @Embeddable
-    public record GarageID(@GeneratedValue @NotNull Long id) {
+    public static record GarageID(@GeneratedValue @NotNull Long id) {
     }
 }

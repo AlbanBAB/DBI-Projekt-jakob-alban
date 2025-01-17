@@ -39,6 +39,6 @@ public class Auto {
     @JoinColumn(foreignKey = @ForeignKey(name = "FK_autos_2_kaeufer"))
     public Kaeufer besitzer;
 
-    private record AutoId(@NotNull @GeneratedValue long id) {
+    public static record AutoId(@NotNull @GeneratedValue long id) {
     }
 }

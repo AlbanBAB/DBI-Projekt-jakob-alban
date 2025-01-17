@@ -23,6 +23,7 @@ public record Adresse(String ort, String plz, String strasse, String hausnr) {
         }
     }
 
+
     public static class AdresseException extends RuntimeException {
         private AdresseException(String message) {
             super(message);

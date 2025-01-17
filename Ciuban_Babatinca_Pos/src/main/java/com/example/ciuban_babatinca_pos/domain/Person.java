@@ -32,7 +32,7 @@ public class Person  {
     @Convert(converter = EmailConverter.class)
     protected  Email email;
 
-    public record PersonId (@GeneratedValue @NotNull Long id) {}
+    public static record PersonId (@GeneratedValue @NotNull Long id) {}
 
 
     public Person(String vorname, String nachname, LocalDate geb, Telefonnummer tel, Email email) {
