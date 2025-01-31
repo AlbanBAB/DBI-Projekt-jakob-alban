@@ -1,6 +1,7 @@
 package com.example.ciuban_babatinca_pos.domain;
 
 import jakarta.persistence.Embeddable;
+import lombok.Getter;
 
 @Embeddable
 public record Adresse(String ort, String plz, String strasse, String hausnr) {

@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import static org.assertj.core.api.Assertions.*;
+
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class KennzeichenTest {
 

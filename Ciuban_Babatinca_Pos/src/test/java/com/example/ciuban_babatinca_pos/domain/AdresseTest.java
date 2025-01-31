@@ -13,6 +13,8 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
+import static org.assertj.core.api.Assertions.*;
+
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class AdresseTest {
 
@@ -78,6 +80,24 @@ class AdresseTest {
         assertEquals("Hausnr darf keine Sonderzeichen beinhalten", assertThrows(Adresse.AdresseException.class, () -> new Adresse("Wien", "1050", "Spengergasse", "20!!!")).getMessage());
     }
 
+    static Stream<Arguments> can_create_for_valid_values_assertJ(){
+        return Stream.of(
+                Arguments.of("Wien", "1050", "Spengergasse", "20"),
+                Arguments.of("Graz", "1111B", "Spengergasse", "20b"),
+                Arguments.of("Linz", "1151", "Spengergasse", "20c"),
+                Arguments.of("Lienz", "1152", "Spengergasseee", "20d")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource
+    void can_create_for_valid_values_assertJ(String ort, String plz, String strasse, String hausnr) {
+        Adresse adresse = new Adresse(ort, plz, strasse, hausnr);
+        assertThat(adresse)
+            .isNotNull()
+                .extracting(Adresse::ort, Adresse::plz, Adresse::strasse, Adresse::hausnr)
+                .containsExactly(ort,plz,strasse,hausnr);
+    }
 
 
 
