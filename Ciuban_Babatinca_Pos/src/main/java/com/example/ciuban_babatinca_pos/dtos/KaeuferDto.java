@@ -1,5 +1,4 @@
 package com.example.ciuban_babatinca_pos.dtos;
-
 import com.example.ciuban_babatinca_pos.domain.Adresse;
 import com.example.ciuban_babatinca_pos.domain.Email;
 import com.example.ciuban_babatinca_pos.domain.Kaeufer;
