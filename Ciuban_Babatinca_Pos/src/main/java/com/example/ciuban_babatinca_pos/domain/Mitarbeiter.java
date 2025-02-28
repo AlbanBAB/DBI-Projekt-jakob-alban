@@ -14,7 +14,6 @@ import java.time.LocalDate;
 
 @Data
 @NoArgsConstructor
-
 @Entity
 public class Mitarbeiter extends Person{
 
@@ -28,4 +27,5 @@ public class Mitarbeiter extends Person{
         this.email = email;
         this.mitarbeiterTyp = typ;
     }
+
 }

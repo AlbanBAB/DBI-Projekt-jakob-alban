@@ -1,0 +1,43 @@
+package com.example.ciuban_babatinca_pos.service;
+
+import com.example.ciuban_babatinca_pos.domain.Auto;
+import com.example.ciuban_babatinca_pos.domain.Kaeufer;
+import com.example.ciuban_babatinca_pos.domain.Kennzeichen;
+import com.example.ciuban_babatinca_pos.domain.Modell;
+import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
+import com.example.ciuban_babatinca_pos.persistence.AutoRepository;
+import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
+import lombok.RequiredArgsConstructor;
+import org.hibernate.service.spi.ServiceException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+
+@RequiredArgsConstructor(onConstructor = @__(@Autowired))
+@Service
+@Transactional(readOnly = true)
+public class AutoService {
+    private final AutoRepository autoRepository;
+    private final JavaTimeFactory javaTimeFactory;
+
+    @Transactional
+    public Auto createAuto(Kennzeichen kennzeichen, String farbe, int vorbesitzer, Modell modell, Kaeufer kaeufer) {
+        Auto auto = new Auto();
+        auto.setKennzeichen(kennzeichen);
+        auto.setGarantie(javaTimeFactory.getFutureDate(2));
+        auto.setFarbe(farbe);
+        auto.setVorbesitzer(vorbesitzer);
+        auto.setModell(modell);
+        auto.setBesitzer(kaeufer);
+
+        try{
+            return autoRepository.save(auto);
+        }
+        catch(Exception e){
+            throw new ServiceException("Fehler beim Speichern des Autos", e);
+        }
+    }
+
+}

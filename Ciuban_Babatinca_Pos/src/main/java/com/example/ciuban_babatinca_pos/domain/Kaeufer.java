@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-
-
 @Entity
 public class Kaeufer extends Person {
 
