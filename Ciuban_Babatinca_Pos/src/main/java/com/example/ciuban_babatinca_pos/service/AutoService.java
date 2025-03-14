@@ -48,7 +48,7 @@ public class AutoService {
         return autoRepository.findAll();
     }
 
-    public Optional<Auto> getPhoto(Long autoId) {
+    public Optional<Auto> getAuto(Long autoId) {
         return autoRepository.findById(autoId);
     }
 }

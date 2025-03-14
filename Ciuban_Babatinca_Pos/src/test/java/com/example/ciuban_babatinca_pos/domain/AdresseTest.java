@@ -17,7 +17,6 @@ import static org.assertj.core.api.Assertions.*;
 
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class AdresseTest {
-
     @ParameterizedTest
     @MethodSource
     void can_create_for_valid_values(String ort, String plz, String strasse, String hausnr) {
