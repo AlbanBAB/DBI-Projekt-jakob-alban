@@ -1,6 +1,5 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
-import com.example.ciuban_babatinca_pos.dtos.AutoDto;
 import com.example.ciuban_babatinca_pos.service.GarageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
