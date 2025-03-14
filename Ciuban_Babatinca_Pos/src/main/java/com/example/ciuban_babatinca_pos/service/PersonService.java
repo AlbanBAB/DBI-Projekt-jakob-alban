@@ -2,6 +2,7 @@ package com.example.ciuban_babatinca_pos.service;
 
 
 import com.example.ciuban_babatinca_pos.domain.Email;
+import com.example.ciuban_babatinca_pos.domain.Garage;
 import com.example.ciuban_babatinca_pos.domain.Person;
 import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
 import com.example.ciuban_babatinca_pos.persistence.PersonRepository;
@@ -12,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 @Service
@@ -32,6 +35,13 @@ public class PersonService {
         } catch(Exception e){
             throw new ServiceException("Fehler beim Speichern der Person", e);
         }
+    }
 
+    public List<Person> getAll() {
+        return personRepository.findAll();
+    }
+
+    public Optional<Person> getPerson(Long personId) {
+        return personRepository.findById(personId);
     }
 }
