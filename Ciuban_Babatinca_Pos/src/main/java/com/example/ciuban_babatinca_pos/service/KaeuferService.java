@@ -1,15 +1,15 @@
 package com.example.ciuban_babatinca_pos.service;
 
-import com.example.ciuban_babatinca_pos.domain.Adresse;
-import com.example.ciuban_babatinca_pos.domain.Email;
-import com.example.ciuban_babatinca_pos.domain.Kaeufer;
-import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
+import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 @Service
@@ -30,5 +30,14 @@ public class KaeuferService {
         } catch(Exception e){
             throw new ServiceException("Fehler beim Speichern des Kaeufers", e);
         }
+    }
+
+
+    public List<Kaeufer> getAll() {
+        return kaeuferRepository.findAll();
+    }
+
+    public Optional<Kaeufer> getKaeufer(Long kaeuferId) {
+        return kaeuferRepository.findById(kaeuferId);
     }
 }
