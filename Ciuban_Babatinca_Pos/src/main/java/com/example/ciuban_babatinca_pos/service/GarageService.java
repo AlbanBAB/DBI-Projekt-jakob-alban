@@ -1,6 +1,7 @@
 package com.example.ciuban_babatinca_pos.service;
 
 import com.example.ciuban_babatinca_pos.domain.Adresse;
+import com.example.ciuban_babatinca_pos.domain.Auto;
 import com.example.ciuban_babatinca_pos.domain.Garage;
 import com.example.ciuban_babatinca_pos.domain.Mitarbeiter;
 import com.example.ciuban_babatinca_pos.persistence.GarageRepository;
@@ -9,6 +10,9 @@ import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 @Service
@@ -29,5 +33,14 @@ public class GarageService {
         } catch (Exception e){
             throw new ServiceException("Fehler beim Speichern der Garage", e);
         }
+
+    }
+
+    public List<Garage> getAll() {
+        return garageRepository.findAll();
+    }
+
+    public Optional<Garage> getGarage(Long garageId) {
+        return garageRepository.findById(garageId);
     }
 }
