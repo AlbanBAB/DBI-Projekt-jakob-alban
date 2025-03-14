@@ -1,7 +1,6 @@
 package com.example.ciuban_babatinca_pos.service;
 
 import com.example.ciuban_babatinca_pos.domain.Adresse;
-import com.example.ciuban_babatinca_pos.domain.Auto;
 import com.example.ciuban_babatinca_pos.domain.Garage;
 import com.example.ciuban_babatinca_pos.domain.Mitarbeiter;
 import com.example.ciuban_babatinca_pos.persistence.GarageRepository;
