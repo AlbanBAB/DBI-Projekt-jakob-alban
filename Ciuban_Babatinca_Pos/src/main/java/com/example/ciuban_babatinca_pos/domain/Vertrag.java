@@ -19,9 +19,11 @@ public class Vertrag  {
     @EmbeddedId
     private VertragId id;
 
+
     @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(foreignKey = @ForeignKey(name = "FK_vertrag_2_auto"))
     public Auto auto;
+
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(foreignKey = @ForeignKey(name = "FK_vertraege_2_kaeufer"))

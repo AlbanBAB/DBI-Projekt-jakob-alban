@@ -1,3 +1,5 @@
+
+
 package com.example.ciuban_babatinca_pos.dtos;
 import com.example.ciuban_babatinca_pos.domain.Auto;
 import com.example.ciuban_babatinca_pos.domain.Kennzeichen;
