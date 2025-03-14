@@ -21,16 +21,16 @@ public class GarageRestController {
     private final GarageService garageService;
 
     @GetMapping
-    public ResponseEntity<List<AutoDto>> getAllAutos() {
+    public ResponseEntity<List<GarageDto>> getAllGarages() {
         return ResponseEntity.ok(garageService.getAll()
                 .stream()
                 .map(GarageDto::new).toList());
     }
 
 
-    public ResponseEntity<AutoDto> getAuto(@PathVariable Long autoId) {
-        return autoservice.getAuto(autoId)
-                .map(AutoDto::new)
+    public ResponseEntity<GarageDto> getGarage(@PathVariable Long garageId) {
+        return garageService.getGarage(garageId)
+                .map(GarageDto::new)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
 
