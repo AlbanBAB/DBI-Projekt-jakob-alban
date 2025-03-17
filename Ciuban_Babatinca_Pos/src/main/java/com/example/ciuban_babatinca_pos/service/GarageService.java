@@ -40,6 +40,6 @@ public class GarageService {
     }
 
     public Optional<Garage> getGarage(Long garageId) {
-        return garageRepository.findById(garageId);
+        return garageRepository.findById(new Garage.GarageID(garageId));
     }
 }

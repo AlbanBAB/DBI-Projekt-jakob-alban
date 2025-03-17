@@ -49,6 +49,6 @@ public class AutoService {
     }
 
     public Optional<Auto> getAuto(Long autoId) {
-        return autoRepository.findById(autoId);
+        return autoRepository.findById(new Auto.AutoId(autoId));
     }
 }

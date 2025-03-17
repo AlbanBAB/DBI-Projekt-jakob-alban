@@ -36,6 +36,6 @@ public class MitarbeiterService {
     }
 
     public Optional<Mitarbeiter> getMitarbeiter(Long mitarbeiterId) {
-        return mitarbeiterRepository.findById(mitarbeiterId);
+        return mitarbeiterRepository.findById(new Person.PersonId(mitarbeiterId));
     }
 }

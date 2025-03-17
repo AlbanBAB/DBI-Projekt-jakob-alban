@@ -35,6 +35,6 @@ public class VertragService {
     }
 
     public Optional<Vertrag> getVertrag(Long vertragId) {
-        return vertragRepository.findById(vertragId);
+        return vertragRepository.findById(new Vertrag.VertragId(vertragId));
     }
 }

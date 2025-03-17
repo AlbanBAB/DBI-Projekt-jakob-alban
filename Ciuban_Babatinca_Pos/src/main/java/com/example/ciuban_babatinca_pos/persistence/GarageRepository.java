@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface GarageRepository extends JpaRepository<Garage, Garage.GarageID> {
-    Optional<Garage> findById(Long garageId);
+    Optional<Garage> findById(Garage.GarageID garageId);
 }

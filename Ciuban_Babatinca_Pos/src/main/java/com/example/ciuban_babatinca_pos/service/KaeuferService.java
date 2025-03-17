@@ -38,6 +38,6 @@ public class KaeuferService {
     }
 
     public Optional<Kaeufer> getKaeufer(Long kaeuferId) {
-        return kaeuferRepository.findById(kaeuferId);
+        return kaeuferRepository.findById(new Kaeufer.PersonId(kaeuferId));
     }
 }
