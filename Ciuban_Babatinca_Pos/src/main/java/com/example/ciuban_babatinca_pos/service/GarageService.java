@@ -10,6 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Optional;
+
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 @Service
 @Transactional(readOnly = true)
@@ -29,5 +32,14 @@ public class GarageService {
         } catch (Exception e){
             throw new ServiceException("Fehler beim Speichern der Garage", e);
         }
+
+    }
+
+    public List<Garage> getAll() {
+        return garageRepository.findAll();
+    }
+
+    public Optional<Garage> getGarage(Long garageId) {
+        return garageRepository.findById(garageId);
     }
 }

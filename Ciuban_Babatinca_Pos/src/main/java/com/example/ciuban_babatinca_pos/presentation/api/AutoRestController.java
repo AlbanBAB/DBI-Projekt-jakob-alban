@@ -29,7 +29,7 @@ public class AutoRestController {
 
 
    public ResponseEntity<AutoDto> getAuto(@PathVariable Long autoId) {
-        return autoservice.getPhoto(autoId)
+        return autoservice.getAuto(autoId)
                 .map(AutoDto::new)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
