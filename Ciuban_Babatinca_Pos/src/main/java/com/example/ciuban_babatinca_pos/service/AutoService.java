@@ -5,6 +5,7 @@ import com.example.ciuban_babatinca_pos.domain.Kaeufer;
 import com.example.ciuban_babatinca_pos.domain.Kennzeichen;
 import com.example.ciuban_babatinca_pos.domain.Modell;
 import com.example.ciuban_babatinca_pos.dtos.AutoDto;
+import com.example.ciuban_babatinca_pos.foundation.Base58;
 import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
 import com.example.ciuban_babatinca_pos.persistence.AutoRepository;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
@@ -26,6 +27,8 @@ public class AutoService {
     private final AutoRepository autoRepository;
     private final JavaTimeFactory javaTimeFactory;
 
+    private final Base58 base58;
+
     @Transactional
     public Auto createAuto(Kennzeichen kennzeichen, String farbe, int vorbesitzer, Modell modell, Kaeufer kaeufer) {
         Auto auto = new Auto();
@@ -43,6 +46,12 @@ public class AutoService {
             throw new ServiceException("Fehler beim Speichern des Autos", e);
         }
     }
+
+    @Transactional(readOnly = false)
+    public void updateAuto(String Key,String name, boolean restricted) {
+
+    }
+
 
     public List<Auto> getAll() {
         return autoRepository.findAll();
