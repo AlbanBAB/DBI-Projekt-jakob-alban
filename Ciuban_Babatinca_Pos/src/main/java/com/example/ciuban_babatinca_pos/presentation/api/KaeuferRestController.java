@@ -7,10 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -26,7 +24,7 @@ public class KaeuferRestController {
                 .map(KaeuferDto::new).toList());
     }
 
-
+@GetMapping("/{kaeueferId}")
     public ResponseEntity<KaeuferDto> getKaeufer(@PathVariable Long kaeuferId) {
         return kaeuferService.getKaeufer(kaeuferId)
                 .map(KaeuferDto::new)
@@ -35,6 +33,7 @@ public class KaeuferRestController {
 
     }
 
+    @ExceptionHandler(Throwable.class)
     public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
         var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"Something went wrong");
         var errorResponse = ErrorResponse.builder(ex, problemDetail).build();

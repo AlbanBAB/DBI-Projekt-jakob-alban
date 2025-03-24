@@ -6,10 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.example.ciuban_babatinca_pos.dtos.GarageDto;
 import java.util.List;
 
@@ -26,7 +23,7 @@ public class GarageRestController {
                 .map(GarageDto::new).toList());
     }
 
-
+@GetMapping("/{garageId}")
     public ResponseEntity<GarageDto> getGarage(@PathVariable Long garageId) {
         return garageService.getGarage(garageId)
                 .map(GarageDto::new)
@@ -35,6 +32,7 @@ public class GarageRestController {
 
     }
 
+    @ExceptionHandler(Throwable.class)
     public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
         var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"Something went wrong");
         var errorResponse = ErrorResponse.builder(ex, problemDetail).build();

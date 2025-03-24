@@ -27,7 +27,7 @@ public class AutoRestController {
                .map(AutoDto::new).toList());
    }
 
-
+@GetMapping("/{autoId}")
    public ResponseEntity<AutoDto> getAuto(@PathVariable Long autoId) {
         return autoservice.getAuto(autoId)
                 .map(AutoDto::new)
@@ -35,7 +35,7 @@ public class AutoRestController {
                 .orElse(ResponseEntity.notFound().build());
 
    }
-
+@ExceptionHandler(Throwable.class)
    public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
        var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"Something went wrong");
        var errorResponse = ErrorResponse.builder(ex, problemDetail).build();
