@@ -1,7 +1,7 @@
 package com.example.ciuban_babatinca_pos.security;
 
 import java.security.SecureRandom;
-
+import com.example.ciuban_babatinca_pos.foundation.Base58;
 public class ApiKeyGenerator {
     public static String generateApiKey() {
 
