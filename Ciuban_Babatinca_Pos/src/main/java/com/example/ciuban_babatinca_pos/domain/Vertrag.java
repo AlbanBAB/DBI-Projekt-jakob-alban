@@ -34,5 +34,6 @@ public class Vertrag  {
     public Mitarbeiter verkaeufer;
 
 
+    @Embeddable
     public static record VertragId (@GeneratedValue @NotNull Long id){}
 }

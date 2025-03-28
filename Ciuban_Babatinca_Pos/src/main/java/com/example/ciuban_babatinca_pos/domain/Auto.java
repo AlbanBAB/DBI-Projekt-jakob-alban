@@ -38,6 +38,7 @@ public class Auto {
     @JoinColumn(foreignKey = @ForeignKey(name = "FK_autos_2_kaeufer"))
     public Kaeufer besitzer;
 
+    @Embeddable
     public static record AutoId(@NotNull @GeneratedValue long id) {
     }
 }

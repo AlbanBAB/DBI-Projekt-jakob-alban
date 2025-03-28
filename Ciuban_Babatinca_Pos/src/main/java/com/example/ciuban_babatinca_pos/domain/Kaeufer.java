@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @Entity
+@DiscriminatorValue("KAEUFER")
 public class Kaeufer extends Person {
 
     @Embedded

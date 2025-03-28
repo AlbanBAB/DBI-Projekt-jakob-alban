@@ -42,6 +42,6 @@ public class PersonService {
     }
 
     public Optional<Person> getPerson(Long personId) {
-        return personRepository.findById(personId);
+        return personRepository.findById(new Person.PersonId(personId));
     }
 }

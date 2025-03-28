@@ -12,5 +12,5 @@ import java.util.Optional;
 @Repository
 public interface KaeuferRepository extends JpaRepository<Kaeufer, Person.PersonId>
 {
-    Optional<Kaeufer> findById(Long kaeuferId);
+    Optional<Kaeufer> findById(Kaeufer.PersonId kaeuferId);
 }

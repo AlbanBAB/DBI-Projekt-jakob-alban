@@ -9,5 +9,5 @@ import java.util.Optional;
 
 @Repository
 public interface AutoRepository extends JpaRepository<Auto, Auto.AutoId> {
-    Optional<Auto> findById(Long autoId);
+    Optional<Auto> findById(Auto.AutoId autoId);
 }

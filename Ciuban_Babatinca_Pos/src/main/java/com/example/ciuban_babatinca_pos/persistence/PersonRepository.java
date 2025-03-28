@@ -10,5 +10,5 @@ public interface PersonRepository extends JpaRepository<Person, Person.PersonId>
 
     Optional<Person> findByNachnameIgnoreCase(String name);
 
-    Optional<Person> findById(Long personId);
+    Optional<Person> findById(Person.PersonId personId);
 }
