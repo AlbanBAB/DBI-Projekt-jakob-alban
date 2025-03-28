@@ -14,7 +14,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/mitarbeiter")
+@RequestMapping("/hateoas/mitarbeiter")
 public class MitarbeiterHateoasRestController {
 
     private final MitarbeiterService mitarbeiterService;
