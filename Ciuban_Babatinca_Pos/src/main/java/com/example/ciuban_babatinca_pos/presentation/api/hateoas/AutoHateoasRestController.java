@@ -15,7 +15,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/autos")
+@RequestMapping("/hateoas/autos")
 public class AutoHateoasRestController {
 
     private final AutoService autoService;
