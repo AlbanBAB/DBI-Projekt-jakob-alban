@@ -17,6 +17,7 @@ import java.time.LocalDate;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "typ", discriminatorType = DiscriminatorType.STRING)
 @Table (name = "personen")
 public class Person  {
 
@@ -32,6 +33,7 @@ public class Person  {
     @Convert(converter = EmailConverter.class)
     protected  Email email;
 
+    @Embeddable
     public static record PersonId (@GeneratedValue @NotNull Long id) {}
 
 

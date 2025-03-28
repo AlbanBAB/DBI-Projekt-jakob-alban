@@ -15,6 +15,7 @@ import java.time.LocalDate;
 @Data
 @NoArgsConstructor
 @Entity
+@DiscriminatorValue("MITARBEITER")
 public class Mitarbeiter extends Person{
 
     @Column(columnDefinition = MitarbeiterTypConverter.COLUMN_DEFINITION)

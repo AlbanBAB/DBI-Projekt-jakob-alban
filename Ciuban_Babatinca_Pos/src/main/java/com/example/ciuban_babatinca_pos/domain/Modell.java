@@ -8,7 +8,7 @@ import jakarta.persistence.Embeddable;
 import org.springframework.boot.Banner;
 
 @Embeddable
-public record Modell(String marke, String modell, int leistung, int sitze, Karosserie karosserie, Getriebe getriebe) {
+public record Modell(String marke, String modell, int leistung, int sitze, @Convert(converter= KarosserieConverter.class) Karosserie karosserie, @Convert(converter = GetriebeConverter.class) Getriebe getriebe) {
     public Modell {
         if (marke == null || modell == null || karosserie == null || getriebe == null) {
             throw ModellException.forNullValues();

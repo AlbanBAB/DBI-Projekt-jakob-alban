@@ -30,7 +30,6 @@ public class Garage {
     @JoinColumn(foreignKey = @ForeignKey(name = "FK_garage_2_mitarbeiter"))
     private Mitarbeiter aufsicht;
 
-
     @Embeddable
     public static record GarageID(@GeneratedValue @NotNull Long id) {
     }
