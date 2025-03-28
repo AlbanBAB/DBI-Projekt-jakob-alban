@@ -27,7 +27,7 @@ public class AutoService {
     private final AutoRepository autoRepository;
     private final JavaTimeFactory javaTimeFactory;
 
-    private final Base58 base58;
+   // private final Base58 base58;
 
     @Transactional
     public Auto createAuto(Kennzeichen kennzeichen, String farbe, int vorbesitzer, Modell modell, Kaeufer kaeufer) {
