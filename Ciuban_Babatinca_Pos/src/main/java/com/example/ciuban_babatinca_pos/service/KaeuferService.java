@@ -17,6 +17,8 @@ import java.util.Optional;
 public class KaeuferService {
     private final KaeuferRepository kaeuferRepository;
 
+
+    @Transactional
     public Kaeufer createKaeufer(String vorname, String nachname, Telefonnummer tel, Email email, Adresse adresse){
         Kaeufer kaeufer = new Kaeufer();
         kaeufer.setVorname(vorname);
@@ -39,5 +41,48 @@ public class KaeuferService {
 
     public Optional<Kaeufer> getKaeufer(Long kaeuferId) {
         return kaeuferRepository.findById(new Kaeufer.PersonId(kaeuferId));
+    }
+
+
+    public Kaeufer updateKaeuferemail(Long id, Email email){
+        Optional<Kaeufer> optionalkaufer = kaeuferRepository.findById(new Kaeufer.PersonId(id));
+        if(optionalkaufer.isPresent()){
+            Kaeufer kaeufer = optionalkaufer.get();
+            kaeufer.setEmail(email);
+            return kaeuferRepository.save(kaeufer);
+        }else{
+            throw new ServiceException("Kaeufer konnte nicht gefunden werden");
+        }
+    }
+
+    public Kaeufer updateKaeuferTel(Long id, Telefonnummer tel){
+        Optional<Kaeufer> optionalkaufer = kaeuferRepository.findById(new Kaeufer.PersonId(id));
+        if(optionalkaufer.isPresent()){
+            Kaeufer kaeufer = optionalkaufer.get();
+            kaeufer.setTelefonnummer(tel);
+            return kaeuferRepository.save(kaeufer);
+        }else{
+            throw new ServiceException("Kaeufer konnte nicht gefunden werden");
+        }
+    }
+
+    public Kaeufer updateKaeuferAdr(Long id, Adresse adresse){
+        Optional<Kaeufer> optionalkaufer = kaeuferRepository.findById(new Kaeufer.PersonId(id));
+        if(optionalkaufer.isPresent()){
+            Kaeufer kaeufer = optionalkaufer.get();
+            kaeufer.setAdresse(adresse);
+            return kaeuferRepository.save(kaeufer);
+        }else{
+            throw new ServiceException("Kaeufer konnte nicht gefunden werden");
+        }
+    }
+
+    public void deleteKaeufer(Long kaeuferId){
+        Optional<Kaeufer> kaeufer = kaeuferRepository.findById(new Kaeufer.PersonId(kaeuferId));
+        if(kaeufer.isPresent()){
+            kaeuferRepository.delete(kaeufer.get());
+        }else{
+            throw new ServiceException("Kaeufer nicht gefunden werden");
+        }
     }
 }

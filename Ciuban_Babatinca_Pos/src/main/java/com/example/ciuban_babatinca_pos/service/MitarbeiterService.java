@@ -16,6 +16,7 @@ import java.util.Optional;
 public class MitarbeiterService {
     private final MitarbeiterRepository mitarbeiterRepository;
 
+    @Transactional
     public Mitarbeiter createMitarbeiter(String vorname, String nachname, Telefonnummer tel, Email email, MitarbeiterTyp typ){
         Mitarbeiter mitarbeiter = new Mitarbeiter();
         mitarbeiter.setVorname(vorname);
@@ -37,5 +38,38 @@ public class MitarbeiterService {
 
     public Optional<Mitarbeiter> getMitarbeiter(Long mitarbeiterId) {
         return mitarbeiterRepository.findById(new Person.PersonId(mitarbeiterId));
+    }
+
+
+    public Mitarbeiter updateMitarbeiteremail(long id, Email email) {
+        Optional<Mitarbeiter> optioanlmitarbeiter = getMitarbeiter(id);
+        if ( optioanlmitarbeiter.isPresent() ) {
+            Mitarbeiter mitarbeiter = optioanlmitarbeiter.get();
+            mitarbeiter.setEmail(email);
+            return mitarbeiterRepository.save(mitarbeiter);
+        }else
+            throw new ServiceException("Mitarbeiter nicht gefunden");
+
+    }
+
+    public Mitarbeiter updateMitarbeitertel(long id, Telefonnummer tel) {
+        Optional<Mitarbeiter> optioanlmitarbeiter = getMitarbeiter(id);
+        if ( optioanlmitarbeiter.isPresent() ) {
+            Mitarbeiter mitarbeiter = optioanlmitarbeiter.get();
+            mitarbeiter.setTelefonnummer(tel);
+            return mitarbeiterRepository.save(mitarbeiter);
+        }else
+            throw new ServiceException("Mitarbeiter nicht gefunden");
+
+    }
+
+
+
+    public void deleteMitarbeiter(long id) {
+        Optional<Mitarbeiter> mitarbeiter = mitarbeiterRepository.findById(new Person.PersonId(id));
+        if(mitarbeiter.isPresent()){
+            mitarbeiterRepository.delete(mitarbeiter.get());
+        }else
+            throw new ServiceException("Mitarbeiter nicht gefunden");
     }
 }
