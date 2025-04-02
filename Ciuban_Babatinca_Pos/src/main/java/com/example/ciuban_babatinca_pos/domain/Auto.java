@@ -4,10 +4,7 @@ import com.example.ciuban_babatinca_pos.persistence.Converter.KennzeichenConvert
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 
 import java.time.LocalDate;
@@ -16,7 +13,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-
+@Getter
 @Entity
 @Table(name = "autos")
 public class Auto {
@@ -29,7 +26,7 @@ public class Auto {
 
     private LocalDate garantie;
     private String farbe;
-    private int vorbesitzer;
+    private Integer vorbesitzer;
 
     @Embedded
     private Modell modell;

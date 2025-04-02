@@ -1,19 +1,15 @@
 package com.example.ciuban_babatinca_pos.service;
 
-
-import com.example.ciuban_babatinca_pos.domain.Email;
-import com.example.ciuban_babatinca_pos.domain.Garage;
+import com.example.ciuban_babatinca_pos.commands.PersonCommands.*;
 import com.example.ciuban_babatinca_pos.domain.Person;
-import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
-import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
 import com.example.ciuban_babatinca_pos.persistence.PersonRepository;
+import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,17 +21,18 @@ public class PersonService {
     private final JavaTimeFactory javaTimeFactory;
 
     @Transactional
-    public Person createPerson(String vorname, String nachname, LocalDate geb, Telefonnummer tel, Email email){
-        Person person = new Person();
-        person.setVorname(vorname);
-        person.setNachname(nachname);
-        person.setGeburtsdatum(javaTimeFactory.getFutureDate(2));
-        person.setTelefonnummer(tel);
-        person.setEmail(email);
+    public Person createPerson(PersonCreateCommand command) {
+        Person person = new Person(
+                command.vorname(),
+                command.nachname(),
+                command.geb(),
+                command.tel(),
+                command.email()
+        );
 
-        try{
+        try {
             return personRepository.save(person);
-        } catch(Exception e){
+        } catch (Exception e) {
             throw new ServiceException("Fehler beim Speichern der Person", e);
         }
     }
@@ -48,35 +45,37 @@ public class PersonService {
         return personRepository.findById(new Person.PersonId(personId));
     }
 
-    public Person updatePersonemail(Long personId, Email email) {
-        Optional<Person> opperson = personRepository.findById(new Person.PersonId(personId));
-        if(opperson.isPresent()){
+    @Transactional
+    public Person updatePersonEmail(PersonUpdateEmailCommand command) {
+        Optional<Person> opperson = getPerson(command.personId());
+        if (opperson.isPresent()) {
             Person person = opperson.get();
-            person.setEmail(email);
+            person.setEmail(command.email());
             return personRepository.save(person);
-        }else {
-            throw new ServiceException("Fehler beim Speichern der Person");
+        } else {
+            throw new ServiceException("Person nicht gefunden");
         }
     }
 
-    public Person updatePersonTel(Long personId, Telefonnummer tel) {
-        Optional<Person> opperson = personRepository.findById(new Person.PersonId(personId));
-        if(opperson.isPresent()){
+    @Transactional
+    public Person updatePersonTel(PersonUpdateTelCommand command) {
+        Optional<Person> opperson = getPerson(command.personId());
+        if (opperson.isPresent()) {
             Person person = opperson.get();
-            person.setTelefonnummer(tel);
+            person.setTelefonnummer(command.tel());
             return personRepository.save(person);
-        }else {
-            throw new ServiceException("Fehler beim Speichern der Person");
+        } else {
+            throw new ServiceException("Person nicht gefunden");
         }
     }
 
+    @Transactional
     public void deletePerson(Long personId) {
         Optional<Person> opperson = personRepository.findById(new Person.PersonId(personId));
-        if(opperson.isPresent()){
+        if (opperson.isPresent()) {
             personRepository.delete(opperson.get());
-        }else
-        {
-            throw new ServiceException("Fehler beim Speichern der Person");
+        } else {
+            throw new ServiceException("Person nicht gefunden");
         }
     }
 }

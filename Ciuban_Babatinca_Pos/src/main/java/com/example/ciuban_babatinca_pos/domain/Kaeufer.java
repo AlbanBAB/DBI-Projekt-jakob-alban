@@ -3,9 +3,10 @@ package com.example.ciuban_babatinca_pos.domain;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-
+@Getter
 @Data
 @NoArgsConstructor
 @Entity

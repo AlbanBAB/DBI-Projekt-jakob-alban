@@ -1,6 +1,7 @@
 package com.example.ciuban_babatinca_pos.service;
 
-import com.example.ciuban_babatinca_pos.domain.Adresse;
+import com.example.ciuban_babatinca_pos.commands.GarageCommands.GarageCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.GarageCommands.GarageUpdateAufsichtCommand;
 import com.example.ciuban_babatinca_pos.domain.Garage;
 import com.example.ciuban_babatinca_pos.domain.Mitarbeiter;
 import com.example.ciuban_babatinca_pos.domain.Person;
@@ -24,22 +25,20 @@ public class GarageService {
     private final MitarbeiterRepository mitarbeiterRepository;
 
     @Transactional
-    public Garage createGarage(String bezeichnung, int plaetze, Adresse adresse, Long mitarbeiterId) {
+    public Garage createGarage(GarageCreateCommand command) {
         Garage garage = new Garage();
-        garage.setBezeichnung(bezeichnung);
-        garage.setPlaetze(plaetze);
-        garage.setAdresse(adresse);
+        garage.setBezeichnung(command.bezeichnung());
+        garage.setPlaetze(command.plaetze());
+        garage.setAdresse(command.adresse());
 
-
-        Mitarbeiter aufsicht = mitarbeiterRepository.findById(new Person.PersonId(mitarbeiterId))
+        Mitarbeiter aufsicht = mitarbeiterRepository.findById(new Person.PersonId(command.mitarbeiterId()))
                 .orElseThrow(() -> new EntityNotFoundException("Mitarbeiter not found"));
         garage.setAufsicht(aufsicht);
-        try{
+        try {
             return garageRepository.save(garage);
-        } catch (Exception e){
+        } catch (Exception e) {
             throw new ServiceException("Fehler beim Speichern der Garage", e);
         }
-
     }
 
     public List<Garage> getAll() {
@@ -50,29 +49,22 @@ public class GarageService {
         return garageRepository.findById(new Garage.GarageID(garageId));
     }
 
+    @Transactional
+    public Garage updateGaragemitarbeiter(GarageUpdateAufsichtCommand command) {
+        Garage garage = garageRepository.findById(new Garage.GarageID(command.garageId()))
+                .orElseThrow(() -> new ServiceException("Garage nicht gefunden"));
 
-    @Transactional(readOnly=false)
-    public Garage updateGaragemitarbeiter(Long id, Mitarbeiter mitarbeiter) {
-        Optional<Garage> optionalgarage = garageRepository.findById(new Garage.GarageID(id));
-       if(optionalgarage.isPresent()){
-           Garage garage = optionalgarage.get();
-           garage.setAufsicht(mitarbeiter);
-           return garageRepository.save(garage);
-       }else{
-           throw new ServiceException("Fehler beim Speichern");
-       }
+        Mitarbeiter mitarbeiter = mitarbeiterRepository.findById(new Person.PersonId(command.mitarbeiterId()))
+                .orElseThrow(() -> new EntityNotFoundException("Mitarbeiter not found"));
+
+        garage.setAufsicht(mitarbeiter);
+        return garageRepository.save(garage);
     }
 
-
-@Transactional
+    @Transactional
     public void deleteGarage(Long id) {
-        Optional<Garage> garage = garageRepository.findById(new Garage.GarageID(id));
-        if(garage.isPresent()){
-            garageRepository.delete(garage.get());
-        }else
-        {
-            throw new ServiceException("Fehler beim Speichern");
-        }
-}
-
+        Garage garage = garageRepository.findById(new Garage.GarageID(id))
+                .orElseThrow(() -> new ServiceException("Garage nicht gefunden"));
+        garageRepository.delete(garage);
+    }
 }
