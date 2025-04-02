@@ -85,6 +85,7 @@ public class AutoService {
         }
 
         Optional<Auto> optionalAuto = autoRepository.findById(new Auto.AutoId(command.autoId()));
+
         if (optionalAuto.isPresent()) {
             Auto auto = optionalAuto.get();
             auto.setVorbesitzer(command.vorbesitzer());

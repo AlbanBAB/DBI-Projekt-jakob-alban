@@ -3,6 +3,7 @@ package com.example.ciuban_babatinca_pos.service;
 import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.*;
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,32 +23,47 @@ import static org.mockito.Mockito.*;
 class KaeuferServiceTest {
 
     private @Mock KaeuferRepository kaeuferRepository;
+    private @Mock ApiKeyService apiKeyService;
     private KaeuferService kaeuferService;
 
     @BeforeEach
     void setUp() {
-        kaeuferService = new KaeuferService(kaeuferRepository);
+        kaeuferService = new KaeuferService(kaeuferRepository, apiKeyService);
     }
 
     @Test
     void can_create_kaeufer() {
+        String apiKey = "validApiKey";
         var command = new KaeuferCreateCommand("Alban", "Babatinca", new Telefonnummer("+430123456789"), new Email("alban@gmail.com"), new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
         var kaeufer = new Kaeufer(command.vorname(), command.nachname(), command.tel(), command.email(), command.adresse());
 
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.save(any(Kaeufer.class))).thenReturn(kaeufer);
 
-        var result = kaeuferService.createKaeufer(command);
+        var result = kaeuferService.createKaeufer(apiKey, command);
         assertThat(result).isNotNull();
         assertThat(result.getVorname()).isEqualTo(command.vorname());
     }
 
     @Test
-    void createKaeufer_should_throw_ServiceException_when_save_fails() {
+    void createKaeufer_should_throw_SecurityException_when_invalid_api_key() {
+        String apiKey = "invalidApiKey";
         var command = new KaeuferCreateCommand("Alban", "Babatinca", new Telefonnummer("+430123456789"), new Email("alban@gmail.com"), new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
 
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.empty());
+
+        assertThrows(SecurityException.class, () -> kaeuferService.createKaeufer(apiKey, command));
+    }
+
+    @Test
+    void createKaeufer_should_throw_ServiceException_when_save_fails() {
+        String apiKey = "validApiKey";
+        var command = new KaeuferCreateCommand("Alban", "Babatinca", new Telefonnummer("+430123456789"), new Email("alban@gmail.com"), new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
+
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.save(any(Kaeufer.class))).thenThrow(new RuntimeException("Fehler beim Speichern"));
 
-        assertThrows(ServiceException.class, () -> kaeuferService.createKaeufer(command));
+        assertThrows(ServiceException.class, () -> kaeuferService.createKaeufer(apiKey, command));
     }
 
     @Test
@@ -71,37 +87,69 @@ class KaeuferServiceTest {
 
     @Test
     void can_update_kaeufer_email() {
+        String apiKey = "validApiKey";
         var kaeufer = new Kaeufer();
         var command = new KaeuferUpdateEmailCommand(1L, new Email("neueemail@gmail.com"));
+
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.of(kaeufer));
         when(kaeuferRepository.save(any(Kaeufer.class))).thenReturn(kaeufer);
 
-        var result = kaeuferService.updateKaeuferEmail(command);
+        var result = kaeuferService.updateKaeuferEmail(apiKey, command);
         assertThat(result.getEmail()).isEqualTo(command.email());
     }
 
     @Test
     void updateKaeuferEmail_should_throw_ServiceException_when_not_found() {
+        String apiKey = "validApiKey";
         var command = new KaeuferUpdateEmailCommand(1L, new Email("neueemail@gmail.com"));
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> kaeuferService.updateKaeuferEmail(command));
+        assertThrows(ServiceException.class, () -> kaeuferService.updateKaeuferEmail(apiKey, command));
+    }
+
+    @Test
+    void can_update_kaeufer_tel() {
+        String apiKey = "validApiKey";
+        var kaeufer = new Kaeufer();
+        var command = new KaeuferUpdateTelCommand(1L, new Telefonnummer("+430987654321"));
+
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
+        when(kaeuferRepository.findById(any())).thenReturn(Optional.of(kaeufer));
+        when(kaeuferRepository.save(any(Kaeufer.class))).thenReturn(kaeufer);
+
+        var result = kaeuferService.updateKaeuferTel(apiKey, command);
+        assertThat(result.getTelefonnummer()).isEqualTo(command.tel());
     }
 
     @Test
     void can_delete_kaeufer() {
+        String apiKey = "validApiKey";
         var kaeufer = new Kaeufer();
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.of(kaeufer));
         doNothing().when(kaeuferRepository).delete(any(Kaeufer.class));
 
-        kaeuferService.deleteKaeufer(1L);
+        kaeuferService.deleteKaeufer(apiKey, 1L);
         verify(kaeuferRepository, times(1)).delete(kaeufer);
     }
 
     @Test
     void deleteKaeufer_should_throw_ServiceException_when_not_found() {
+        String apiKey = "validApiKey";
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> kaeuferService.deleteKaeufer(1L));
+        assertThrows(ServiceException.class, () -> kaeuferService.deleteKaeufer(apiKey, 1L));
+    }
+
+    @Test
+    void deleteKaeufer_should_throw_SecurityException_when_invalid_api_key() {
+        String apiKey = "invalidApiKey";
+        var kaeufer = new Kaeufer();
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.empty());
+
+        assertThrows(SecurityException.class, () -> kaeuferService.deleteKaeufer(apiKey, 1L));
     }
 }

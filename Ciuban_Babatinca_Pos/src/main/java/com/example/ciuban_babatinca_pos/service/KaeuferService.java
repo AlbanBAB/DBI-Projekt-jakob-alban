@@ -3,6 +3,7 @@ package com.example.ciuban_babatinca_pos.service;
 import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.*;
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,9 +18,14 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class KaeuferService {
     private final KaeuferRepository kaeuferRepository;
+    private final ApiKeyService apiKeyService;
 
     @Transactional
-    public Kaeufer createKaeufer(KaeuferCreateCommand command) {
+    public Kaeufer createKaeufer(String apiKey, KaeuferCreateCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Kaeufer kaeufer = new Kaeufer(
                 command.vorname(),
                 command.nachname(),
@@ -44,7 +50,11 @@ public class KaeuferService {
     }
 
     @Transactional
-    public Kaeufer updateKaeuferEmail(KaeuferUpdateEmailCommand command) {
+    public Kaeufer updateKaeuferEmail(String apiKey, KaeuferUpdateEmailCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         return kaeuferRepository.findById(new Kaeufer.PersonId(command.kaeuferId()))
                 .map(kaeufer -> {
                     kaeufer.setEmail(command.email());
@@ -53,7 +63,11 @@ public class KaeuferService {
     }
 
     @Transactional
-    public Kaeufer updateKaeuferTel(KaeuferUpdateTelCommand command) {
+    public Kaeufer updateKaeuferTel(String apiKey, KaeuferUpdateTelCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         return kaeuferRepository.findById(new Kaeufer.PersonId(command.kaeuferId()))
                 .map(kaeufer -> {
                     kaeufer.setTelefonnummer(command.tel());
@@ -62,7 +76,11 @@ public class KaeuferService {
     }
 
     @Transactional
-    public Kaeufer updateKaeuferAdresse(KaeuferUpdateAdresseCommand command) {
+    public Kaeufer updateKaeuferAdresse(String apiKey, KaeuferUpdateAdresseCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         return kaeuferRepository.findById(new Kaeufer.PersonId(command.kaeuferId()))
                 .map(kaeufer -> {
                     kaeufer.setAdresse(command.adresse());
@@ -71,7 +89,11 @@ public class KaeuferService {
     }
 
     @Transactional
-    public void deleteKaeufer(Long kaeuferId) {
+    public void deleteKaeufer(String apiKey, Long kaeuferId) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Optional<Kaeufer> kaeufer = kaeuferRepository.findById(new Kaeufer.PersonId(kaeuferId));
         if (kaeufer.isPresent()) {
             kaeuferRepository.delete(kaeufer.get());

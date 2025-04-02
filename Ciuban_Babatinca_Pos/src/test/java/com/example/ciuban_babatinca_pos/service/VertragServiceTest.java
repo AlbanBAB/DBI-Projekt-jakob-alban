@@ -3,6 +3,7 @@ package com.example.ciuban_babatinca_pos.service;
 import com.example.ciuban_babatinca_pos.commands.VertragCommands.*;
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.*;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,7 +12,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,78 +27,97 @@ class VertragServiceTest {
     private @Mock AutoRepository autoRepository;
     private @Mock KaeuferRepository kaeuferRepository;
     private @Mock MitarbeiterRepository mitarbeiterRepository;
+    private @Mock ApiKeyService apiKeyService;
     private VertragService vertragService;
 
     @BeforeEach
     void setUp() {
-        vertragService = new VertragService(vertragRepository, mitarbeiterRepository, kaeuferRepository, autoRepository);
+        vertragService = new VertragService(vertragRepository, mitarbeiterRepository, kaeuferRepository, autoRepository, apiKeyService);
     }
 
     @Test
     void can_create_vertrag_with_existing_entities() {
-        var kennzeichen = new Kennzeichen("W123455");
-        var garantie = LocalDate.of(1990, 1, 1);
-        var farbe = "Rot";
-        var vorbesitzer = 1;
-        var modell = new Modell("VW", "Polo", 150, 5, Karosserie.SUV, Getriebe.AUTOMATIK);
-        var kaeufer1 = new Kaeufer("David", "Ciuban", new Telefonnummer("+430123456789"), new Email("david@gmail.at"), new Adresse("Wien", "1100", "spengergasse", "5"));
-        var kaeufer2 = new Kaeufer("David", "Ciuban", new Telefonnummer("+430123456789"), new Email("david@gmail.at"), new Adresse("Wien", "1100", "spengergasse", "5"));
-        var mitarbeiter = new Mitarbeiter("David", "Ciuban", new Telefonnummer("+430123456789"), new Email("david@gmail.at"), MitarbeiterTyp.AUFSICHT);
-        var auto = Auto.builder().kennzeichen(kennzeichen)
-                .garantie(garantie)
-                .farbe(farbe)
-                .vorbesitzer(vorbesitzer)
-                .modell(modell)
-                .besitzer(kaeufer1).build();
+        var autoId = 10L;
+        var kaeuferId = 30L;
+        var mitarbeiterId = 20L;
 
-        auto.setAutoId(new Auto.AutoId(10L));
-        mitarbeiter.setId(new Person.PersonId(20L));
-        kaeufer2.setId(new Person.PersonId(30L));
+        var command = new VertragCreateCommand(autoId, kaeuferId, mitarbeiterId);
 
-        var vertrag  = Vertrag.builder()
-                .auto(auto)
-                .kaeufer(kaeufer2)
-                .verkaeufer(mitarbeiter)
-                .build();
+        var auto = new Auto();
+        auto.setAutoId(new Auto.AutoId(autoId));
+        var kaeufer = new Kaeufer();
+        kaeufer.setId(new Person.PersonId(kaeuferId));
+        var mitarbeiter = new Mitarbeiter();
+        mitarbeiter.setId(new Person.PersonId(mitarbeiterId));
 
-        var command = new VertragCreateCommand(auto.getAutoId().id(), kaeufer2.getId().id(), mitarbeiter.getId().id());
+        var vertrag = new Vertrag();
+        vertrag.setAuto(auto);
+        vertrag.setKaeufer(kaeufer);
+        vertrag.setVerkaeufer(mitarbeiter);
 
+        when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("validApiKey"));
         when(autoRepository.findById(any())).thenReturn(Optional.of(auto));
+        when(kaeuferRepository.findById(any())).thenReturn(Optional.of(kaeufer));
         when(mitarbeiterRepository.findById(any())).thenReturn(Optional.of(mitarbeiter));
-        when(kaeuferRepository.findById(any())).thenReturn(Optional.of(kaeufer2));
         when(vertragRepository.save(any(Vertrag.class))).thenReturn(vertrag);
 
-        var result = vertragService.createVertrag(command);
+        var result = vertragService.createVertrag("validApiKey", command);
 
         assertThat(result).isNotNull();
+        assertThat(result.getAuto()).isEqualTo(auto);
+        assertThat(result.getKaeufer()).isEqualTo(kaeufer);
+        assertThat(result.getVerkaeufer()).isEqualTo(mitarbeiter);
     }
 
     @Test
-    void createVertrag_should_throw_ServiceException_when_save_fails() {
-        var kennzeichen = new Kennzeichen("W123455");
-        var farbe = "Rot";
-        var vorbesitzer = 1;
-        var modell = new Modell("VW", "Polo", 150, 5, Karosserie.SUV, Getriebe.AUTOMATIK);
-        var kaeufer = new Kaeufer("David", "Ciuban", new Telefonnummer("+430123456789"), new Email("david@gmail.at"), new Adresse("Wien", "1100", "spengergasse", "5"));
-        var mitarbeiter = new Mitarbeiter("David", "Ciuban", new Telefonnummer("+430123456789"), new Email("david@gmail.at"), MitarbeiterTyp.AUFSICHT);
-        var auto = Auto.builder().kennzeichen(kennzeichen)
-                .farbe(farbe)
-                .vorbesitzer(vorbesitzer)
-                .modell(modell)
-                .besitzer(kaeufer).build();
+    void createVertrag_should_throw_SecurityException_when_apiKey_invalid() {
+        var command = new VertragCreateCommand(10L, 30L, 20L);
 
+        when(apiKeyService.validateApiKey(any())).thenReturn(Optional.empty());
+
+        assertThrows(SecurityException.class, () -> vertragService.createVertrag("invalidApiKey", command));
+    }
+
+    @Test
+    void createVertrag_should_throw_EntityNotFoundException_when_auto_not_found() {
+        var command = new VertragCreateCommand(10L, 30L, 20L);
+
+        when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("validApiKey"));
+        when(autoRepository.findById(any())).thenReturn(Optional.empty());
+
+        assertThrows(EntityNotFoundException.class, () -> vertragService.createVertrag("validApiKey", command));
+    }
+
+    @Test
+    void createVertrag_should_throw_EntityNotFoundException_when_kaeufer_not_found() {
+        var command = new VertragCreateCommand(10L, 30L, 20L);
+
+        var auto = new Auto();
         auto.setAutoId(new Auto.AutoId(10L));
-        mitarbeiter.setId(new Person.PersonId(20L));
+
+        when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("validApiKey"));
+        when(autoRepository.findById(any())).thenReturn(Optional.of(auto));
+        when(kaeuferRepository.findById(any())).thenReturn(Optional.empty());
+
+        assertThrows(EntityNotFoundException.class, () -> vertragService.createVertrag("validApiKey", command));
+    }
+
+    @Test
+    void createVertrag_should_throw_EntityNotFoundException_when_mitarbeiter_not_found() {
+        var command = new VertragCreateCommand(10L, 30L, 20L);
+
+        var auto = new Auto();
+        auto.setAutoId(new Auto.AutoId(10L));
+
+        var kaeufer = new Kaeufer();
         kaeufer.setId(new Person.PersonId(30L));
 
-        var command = new VertragCreateCommand(auto.getAutoId().id(), kaeufer.getId().id(), mitarbeiter.getId().id());
-
+        when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("validApiKey"));
         when(autoRepository.findById(any())).thenReturn(Optional.of(auto));
-        when(mitarbeiterRepository.findById(any())).thenReturn(Optional.of(mitarbeiter));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.of(kaeufer));
-        when(vertragRepository.save(any(Vertrag.class))).thenThrow(new RuntimeException("Fehler beim Speichern"));
+        when(mitarbeiterRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> vertragService.createVertrag(command));
+        assertThrows(EntityNotFoundException.class, () -> vertragService.createVertrag("validApiKey", command));
     }
 
     @Test
@@ -134,7 +153,7 @@ class VertragServiceTest {
     @Test
     void can_update_vertrag_kaeufer() {
         var vertrag = new Vertrag();
-        var neuerKaeufer = new Kaeufer("Neuer", "Kaeufer", new Telefonnummer("+430987654321"), new Email("neuer@gmail.com"), new Adresse("Wien", "1200", "neuegasse", "10"));
+        var neuerKaeufer = new Kaeufer();
         neuerKaeufer.setId(new Person.PersonId(30L));
 
         var command = new VertragUpdateKaeuferCommand(1L, neuerKaeufer.getId().id());
@@ -143,7 +162,7 @@ class VertragServiceTest {
         when(vertragRepository.findById(any())).thenReturn(Optional.of(vertrag));
         when(vertragRepository.save(any(Vertrag.class))).thenReturn(vertrag);
 
-        var result = vertragService.updateVertragKaeufer(command);
+        var result = vertragService.updateVertragKaeufer("validApiKey", command);
 
         assertThat(result).isNotNull();
         assertThat(result.getKaeufer()).isEqualTo(neuerKaeufer);
@@ -154,24 +173,14 @@ class VertragServiceTest {
         when(vertragRepository.findById(any())).thenReturn(Optional.empty());
 
         assertThrows(ServiceException.class, () -> {
-            vertragService.updateVertragKaeufer(new VertragUpdateKaeuferCommand(1L, null));
+            vertragService.updateVertragKaeufer("validApiKey", new VertragUpdateKaeuferCommand(1L, 30L));
         });
     }
 
     @Test
     void can_update_vertrag_auto() {
         var vertrag = new Vertrag();
-        var kennzeichen = new Kennzeichen("W123455");
-        var farbe = "Rot";
-        var vorbesitzer = 1;
-        var modell = new Modell("VW", "Polo", 150, 5, Karosserie.SUV, Getriebe.AUTOMATIK);
-        var kaeufer = new Kaeufer("David", "Ciuban", new Telefonnummer("+430123456789"), new Email("david@gmail.at"), new Adresse("Wien", "1100", "spengergasse", "5"));
-        var mitarbeiter = new Mitarbeiter("David", "Ciuban", new Telefonnummer("+430123456789"), new Email("david@gmail.at"), MitarbeiterTyp.AUFSICHT);
-        var auto = Auto.builder().kennzeichen(kennzeichen)
-                .farbe(farbe)
-                .vorbesitzer(vorbesitzer)
-                .modell(modell)
-                .besitzer(kaeufer).build();
+        var auto = new Auto();
         auto.setAutoId(new Auto.AutoId(30L));
 
         var command = new VertragUpdateAutoCommand(1L, auto.getAutoId().id());
@@ -180,7 +189,7 @@ class VertragServiceTest {
         when(vertragRepository.findById(any())).thenReturn(Optional.of(vertrag));
         when(vertragRepository.save(any(Vertrag.class))).thenReturn(vertrag);
 
-        var result = vertragService.updateVertragAuto(command);
+        var result = vertragService.updateVertragAuto("validApiKey", command);
 
         assertThat(result).isNotNull();
         assertThat(result.getAuto()).isEqualTo(auto);
@@ -191,7 +200,7 @@ class VertragServiceTest {
         when(vertragRepository.findById(any())).thenReturn(Optional.empty());
 
         assertThrows(ServiceException.class, () -> {
-            vertragService.updateVertragAuto(new VertragUpdateAutoCommand(1L, null));
+            vertragService.updateVertragAuto("validApiKey", new VertragUpdateAutoCommand(1L, 30L));
         });
     }
 
@@ -201,7 +210,7 @@ class VertragServiceTest {
         when(vertragRepository.findById(any())).thenReturn(Optional.of(vertrag));
         doNothing().when(vertragRepository).delete(any(Vertrag.class));
 
-        vertragService.deleteVertrag(1L);
+        vertragService.deleteVertrag("validApiKey", 1L);
 
         verify(vertragRepository, times(1)).delete(any(Vertrag.class));
     }
@@ -210,8 +219,6 @@ class VertragServiceTest {
     void deleteVertrag_should_throw_ServiceException_when_vertrag_not_found() {
         when(vertragRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> {
-            vertragService.deleteVertrag(1L);
-        });
+        assertThrows(ServiceException.class, () -> vertragService.deleteVertrag("validApiKey", 1L));
     }
 }

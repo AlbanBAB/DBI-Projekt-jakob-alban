@@ -114,7 +114,7 @@ class AutoServiceTest {
 
     @Test
     void can_update_auto_vorbesitzer() {
-        var command = new AutoUpdateVorbesitzerCommand(1L, 2); // AutoID = 1, Vorbesitzer = 2
+        var command = new AutoUpdateVorbesitzerCommand(1L, 2);
         var auto = new Auto();
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("valid"));
         when(autoRepository.findById(any())).thenReturn(Optional.of(auto));
@@ -127,7 +127,7 @@ class AutoServiceTest {
 
     @Test
     void updateAutoVorbesitzer_should_throw_SecurityException_when_api_key_invalid() {
-        var command = new AutoUpdateVorbesitzerCommand(1L, 2); // AutoID = 1, Vorbesitzer = 2
+        var command = new AutoUpdateVorbesitzerCommand(1L, 2);
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.empty());
 
         assertThrows(SecurityException.class, () -> autoService.updateAutoVorbesitzer("invalid-key", command));
@@ -135,7 +135,7 @@ class AutoServiceTest {
 
     @Test
     void updateAutoVorbesitzer_should_throw_ServiceException_when_auto_not_found() {
-        var command = new AutoUpdateVorbesitzerCommand(1L, 2); // AutoID = 1, Vorbesitzer = 2
+        var command = new AutoUpdateVorbesitzerCommand(1L, 2);
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("valid"));
         when(autoRepository.findById(any())).thenReturn(Optional.empty());
 

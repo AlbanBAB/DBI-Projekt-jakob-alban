@@ -7,6 +7,7 @@ import com.example.ciuban_babatinca_pos.domain.Mitarbeiter;
 import com.example.ciuban_babatinca_pos.domain.Person;
 import com.example.ciuban_babatinca_pos.persistence.GarageRepository;
 import com.example.ciuban_babatinca_pos.persistence.MitarbeiterRepository;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.service.spi.ServiceException;
@@ -23,17 +24,24 @@ import java.util.Optional;
 public class GarageService {
     private final GarageRepository garageRepository;
     private final MitarbeiterRepository mitarbeiterRepository;
+    private final ApiKeyService apiKeyService;
+
 
     @Transactional
-    public Garage createGarage(GarageCreateCommand command) {
+    public Garage createGarage(String apiKey, GarageCreateCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Garage garage = new Garage();
         garage.setBezeichnung(command.bezeichnung());
         garage.setPlaetze(command.plaetze());
         garage.setAdresse(command.adresse());
 
         Mitarbeiter aufsicht = mitarbeiterRepository.findById(new Person.PersonId(command.mitarbeiterId()))
-                .orElseThrow(() -> new EntityNotFoundException("Mitarbeiter not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Mitarbeiter nicht gefunden"));
         garage.setAufsicht(aufsicht);
+
         try {
             return garageRepository.save(garage);
         } catch (Exception e) {
@@ -50,19 +58,27 @@ public class GarageService {
     }
 
     @Transactional
-    public Garage updateGaragemitarbeiter(GarageUpdateAufsichtCommand command) {
+    public Garage updateGaragemitarbeiter(String apiKey, GarageUpdateAufsichtCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Garage garage = garageRepository.findById(new Garage.GarageID(command.garageId()))
                 .orElseThrow(() -> new ServiceException("Garage nicht gefunden"));
 
         Mitarbeiter mitarbeiter = mitarbeiterRepository.findById(new Person.PersonId(command.mitarbeiterId()))
-                .orElseThrow(() -> new EntityNotFoundException("Mitarbeiter not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Mitarbeiter nicht gefunden"));
 
         garage.setAufsicht(mitarbeiter);
         return garageRepository.save(garage);
     }
 
     @Transactional
-    public void deleteGarage(Long id) {
+    public void deleteGarage(String apiKey, Long id) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Garage garage = garageRepository.findById(new Garage.GarageID(id))
                 .orElseThrow(() -> new ServiceException("Garage nicht gefunden"));
         garageRepository.delete(garage);

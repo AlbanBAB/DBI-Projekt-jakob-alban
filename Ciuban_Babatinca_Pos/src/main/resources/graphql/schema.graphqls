@@ -1,0 +1,34 @@
+type Auto {
+    kennzeichen: String
+    garantie: String
+    farbe: String
+    vorbesitzer: int
+    modell: Modell
+    besitzer: Kaeufer
+}
+
+type Modell {
+    marke: String
+    modell: String
+    leistung: int
+    sitze: int
+}
+
+type Kaeufer {
+    vorname: String
+    nachname: String
+    tel: String
+    email: String
+    adresse: Adresse
+}
+
+type Adresse {
+    ort: String
+    plz: String
+    strasse: String
+    hausnr: String
+}
+
+type Query {
+    autos: [autos]
+}

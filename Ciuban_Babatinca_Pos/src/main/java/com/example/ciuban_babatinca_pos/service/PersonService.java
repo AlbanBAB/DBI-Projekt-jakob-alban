@@ -3,7 +3,7 @@ package com.example.ciuban_babatinca_pos.service;
 import com.example.ciuban_babatinca_pos.commands.PersonCommands.*;
 import com.example.ciuban_babatinca_pos.domain.Person;
 import com.example.ciuban_babatinca_pos.persistence.PersonRepository;
-import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,10 +18,14 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class PersonService {
     private final PersonRepository personRepository;
-    private final JavaTimeFactory javaTimeFactory;
+    private final ApiKeyService apiKeyService;
 
     @Transactional
-    public Person createPerson(PersonCreateCommand command) {
+    public Person createPerson(String apiKey, PersonCreateCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Person person = new Person(
                 command.vorname(),
                 command.nachname(),
@@ -46,7 +50,11 @@ public class PersonService {
     }
 
     @Transactional
-    public Person updatePersonEmail(PersonUpdateEmailCommand command) {
+    public Person updatePersonEmail(String apiKey, PersonUpdateEmailCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Optional<Person> opperson = getPerson(command.personId());
         if (opperson.isPresent()) {
             Person person = opperson.get();
@@ -58,7 +66,11 @@ public class PersonService {
     }
 
     @Transactional
-    public Person updatePersonTel(PersonUpdateTelCommand command) {
+    public Person updatePersonTel(String apiKey, PersonUpdateTelCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Optional<Person> opperson = getPerson(command.personId());
         if (opperson.isPresent()) {
             Person person = opperson.get();
@@ -70,7 +82,11 @@ public class PersonService {
     }
 
     @Transactional
-    public void deletePerson(Long personId) {
+    public void deletePerson(String apiKey, Long personId) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Optional<Person> opperson = personRepository.findById(new Person.PersonId(personId));
         if (opperson.isPresent()) {
             personRepository.delete(opperson.get());

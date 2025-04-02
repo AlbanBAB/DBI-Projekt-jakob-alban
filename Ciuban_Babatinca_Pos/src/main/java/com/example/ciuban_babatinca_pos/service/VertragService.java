@@ -6,6 +6,7 @@ import com.example.ciuban_babatinca_pos.persistence.AutoRepository;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
 import com.example.ciuban_babatinca_pos.persistence.MitarbeiterRepository;
 import com.example.ciuban_babatinca_pos.persistence.VertragRepository;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.service.spi.ServiceException;
@@ -24,9 +25,14 @@ public class VertragService {
     private final MitarbeiterRepository mitarbeiterRepository;
     private final KaeuferRepository kaeuferRepository;
     private final AutoRepository autoRepository;
+    private final ApiKeyService apiKeyService;
 
     @Transactional
-    public Vertrag createVertrag(VertragCreateCommand command) {
+    public Vertrag createVertrag(String apiKey, VertragCreateCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Vertrag vertrag = new Vertrag();
 
         Auto auto = autoRepository.findById(new Auto.AutoId(command.autoId()))
@@ -57,7 +63,11 @@ public class VertragService {
     }
 
     @Transactional
-    public Vertrag updateVertragAuto(VertragUpdateAutoCommand command) {
+    public Vertrag updateVertragAuto(String apiKey, VertragUpdateAutoCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Optional<Vertrag> opvertrag = vertragRepository.findById(new Vertrag.VertragId(command.vertragId()));
         if (opvertrag.isPresent()) {
             Vertrag vertrag = opvertrag.get();
@@ -71,7 +81,11 @@ public class VertragService {
     }
 
     @Transactional
-    public Vertrag updateVertragKaeufer(VertragUpdateKaeuferCommand command) {
+    public Vertrag updateVertragKaeufer(String apiKey, VertragUpdateKaeuferCommand command) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Optional<Vertrag> opvertrag = vertragRepository.findById(new Vertrag.VertragId(command.vertragId()));
         if (opvertrag.isPresent()) {
             Vertrag vertrag = opvertrag.get();
@@ -85,7 +99,11 @@ public class VertragService {
     }
 
     @Transactional
-    public void deleteVertrag(Long vertragId) {
+    public void deleteVertrag(String apiKey, Long vertragId) {
+        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
+            throw new SecurityException("Ungültiger API-Key!");
+        }
+
         Optional<Vertrag> opvertrag = vertragRepository.findById(new Vertrag.VertragId(vertragId));
         if (opvertrag.isPresent()) {
             vertragRepository.delete(opvertrag.get());
