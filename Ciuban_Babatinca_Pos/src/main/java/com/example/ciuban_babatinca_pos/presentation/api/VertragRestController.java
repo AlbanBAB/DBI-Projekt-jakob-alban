@@ -38,9 +38,11 @@ public class VertragRestController {
     }
 
     @PostMapping
-    public ResponseEntity<VertragDto> createVertrag(@RequestBody VertragDto vertragDto) {
+    public ResponseEntity<VertragDto> createVertrag(@RequestHeader("apiKey") String apiKey,@RequestBody VertragDto vertragDto) {
         Vertrag vertrag = vertragService.createVertrag(
-                new VertragCreateCommand(                vertragDto.auto().id(),
+                apiKey,
+                new VertragCreateCommand(
+                        vertragDto.auto().id(),
                 vertragDto.kaeufer().id(),
                 vertragDto.verkaeufer().id()
                 )
@@ -49,20 +51,20 @@ public class VertragRestController {
     }
 
     @PutMapping("/{vertragId}/kaeufer")
-    public ResponseEntity<VertragDto> updateVertragKaeufer(@RequestBody VertragUpdateKaeuferCommand command) {
-        Vertrag vertrag = vertragService.updateVertragKaeufer(command);
+    public ResponseEntity<VertragDto> updateVertragKaeufer(@PathVariable String apiKey,@RequestBody VertragUpdateKaeuferCommand command) {
+        Vertrag vertrag = vertragService.updateVertragKaeufer(apiKey,command);
         return ResponseEntity.ok(new VertragDto(vertrag));
     }
 
     @PutMapping("/{vertragId}/auto")
-    public ResponseEntity<VertragDto> updateVertragAuto(@RequestBody VertragUpdateAutoCommand command) {
-        Vertrag vertrag = vertragService.updateVertragAuto(command);
+    public ResponseEntity<VertragDto> updateVertragAuto(@RequestHeader("apiKey") String apiKey,@RequestBody VertragUpdateAutoCommand command) {
+        Vertrag vertrag = vertragService.updateVertragAuto(apiKey,command);
         return ResponseEntity.ok(new VertragDto(vertrag));
     }
 
     @DeleteMapping("/{vertragId}")
-    public ResponseEntity<Void> deleteVertrag(@PathVariable Long vertragId) {
-        vertragService.deleteVertrag(vertragId);
+    public ResponseEntity<Void> deleteVertrag(@PathVariable String apiKey,@PathVariable Long vertragId) {
+        vertragService.deleteVertrag(apiKey,vertragId);
         return ResponseEntity.noContent().build();
     }
 

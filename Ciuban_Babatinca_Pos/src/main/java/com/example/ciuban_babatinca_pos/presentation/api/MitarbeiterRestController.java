@@ -40,8 +40,9 @@ public class MitarbeiterRestController {
     }
 
     @PostMapping
-    public ResponseEntity<MitarbeiterDto> createMitarbeiter(@RequestBody MitarbeiterDto mitarbeiterDto) {
+    public ResponseEntity<MitarbeiterDto> createMitarbeiter(@RequestHeader("ApiKey") String apiKey,@RequestBody MitarbeiterDto mitarbeiterDto) {
         Mitarbeiter mitarbeiter = mitarbeiterService.createMitarbeiter(
+                apiKey,
                 new MitarbeiterCreateCommand(
                 mitarbeiterDto.vorname(),
                 mitarbeiterDto.nachname(),
@@ -54,20 +55,20 @@ public class MitarbeiterRestController {
     }
 
     @PutMapping("/{mitarbeiterId}/email")
-    public ResponseEntity<MitarbeiterDto> updateMitarbeiterEmail(@RequestBody MitarbeiterUpdateEmailCommand command) {
-        Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiterEmail(command);
+    public ResponseEntity<MitarbeiterDto> updateMitarbeiterEmail(@PathVariable String apiKey,@RequestBody MitarbeiterUpdateEmailCommand command) {
+        Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiterEmail(apiKey,command);
         return ResponseEntity.ok(new MitarbeiterDto(mitarbeiter));
     }
 
     @PutMapping("/{mitarbeiterId}/telefonnummer")
-    public ResponseEntity<MitarbeiterDto> updateMitarbeiterTelefonnummer(@RequestBody MitarbeiterUpdateTelCommand command) {
-        Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiterTel(command);
+    public ResponseEntity<MitarbeiterDto> updateMitarbeiterTelefonnummer(@PathVariable String apiKey,@RequestBody MitarbeiterUpdateTelCommand command) {
+        Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiterTel(apiKey, command);
         return ResponseEntity.ok(new MitarbeiterDto(mitarbeiter));
     }
 
     @DeleteMapping("/{mitarbeiterId}")
-    public ResponseEntity<Void> deleteMitarbeiter(@PathVariable Long mitarbeiterId) {
-        mitarbeiterService.deleteMitarbeiter(mitarbeiterId);
+    public ResponseEntity<Void> deleteMitarbeiter(@PathVariable String apiKey, @PathVariable Long mitarbeiterId) {
+        mitarbeiterService.deleteMitarbeiter(apiKey,mitarbeiterId);
         return ResponseEntity.noContent().build();
     }
 

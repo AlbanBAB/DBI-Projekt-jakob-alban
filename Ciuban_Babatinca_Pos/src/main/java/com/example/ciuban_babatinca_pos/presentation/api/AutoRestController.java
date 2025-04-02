@@ -74,11 +74,6 @@ public class AutoRestController {
         return ResponseEntity.noContent().build();
     }
 
-    @ExceptionHandler(Throwable.class)
-    public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
-        var errorResponse = ErrorResponse.builder(ex, problemDetail).build();
-        return ResponseEntity.internalServerError().body(errorResponse);
-    }
+
 
 }

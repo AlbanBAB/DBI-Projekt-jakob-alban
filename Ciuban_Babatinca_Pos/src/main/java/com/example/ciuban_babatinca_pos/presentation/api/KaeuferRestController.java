@@ -44,8 +44,9 @@ public class KaeuferRestController {
 
 
     @PostMapping
-    public ResponseEntity<KaeuferDto> createKaeufer(@RequestBody KaeuferDto kaeuferDto) {
+    public ResponseEntity<KaeuferDto> createKaeufer(@RequestHeader("apiKey") String apiKey,@RequestBody KaeuferDto kaeuferDto) {
         Kaeufer kaeufer = kaeuferService.createKaeufer(
+                apiKey,
                 new KaeuferCreateCommand(
                         kaeuferDto.vorname(),
                         kaeuferDto.nachname(),
@@ -58,26 +59,26 @@ public class KaeuferRestController {
     }
 
     @PutMapping("/{kaeuferId}/email")
-    public ResponseEntity<KaeuferDto> updateKaeuferEmail(@RequestBody KaeuferUpdateEmailCommand command) {
-        Kaeufer kaeufer = kaeuferService.updateKaeuferEmail(command);
+    public ResponseEntity<KaeuferDto> updateKaeuferEmail(@PathVariable String apiKey, @RequestBody KaeuferUpdateEmailCommand command) {
+        Kaeufer kaeufer = kaeuferService.updateKaeuferEmail(apiKey,command);
         return ResponseEntity.ok(new KaeuferDto(kaeufer));
     }
 
     @PutMapping("/{kaeuferId}/telefonnummer")
-    public ResponseEntity<KaeuferDto> updateKaeuferTelefonnummer(@RequestBody KaeuferUpdateTelCommand command) {
-        Kaeufer kaeufer = kaeuferService.updateKaeuferTel(command);
+    public ResponseEntity<KaeuferDto> updateKaeuferTelefonnummer(@PathVariable String apiKey,@RequestBody KaeuferUpdateTelCommand command) {
+        Kaeufer kaeufer = kaeuferService.updateKaeuferTel(apiKey,command);
         return ResponseEntity.ok(new KaeuferDto(kaeufer));
     }
 
     @PutMapping("/{kaeuferId}/adresse")
-    public ResponseEntity<KaeuferDto> updateKaeuferAdresse(@RequestBody KaeuferUpdateAdresseCommand command) {
-        Kaeufer kaeufer = kaeuferService.updateKaeuferAdresse(command);
+    public ResponseEntity<KaeuferDto> updateKaeuferAdresse(@PathVariable String apiKey,@RequestBody KaeuferUpdateAdresseCommand command) {
+        Kaeufer kaeufer = kaeuferService.updateKaeuferAdresse(apiKey,command);
         return ResponseEntity.ok(new KaeuferDto(kaeufer));
     }
 
     @DeleteMapping("/{kaeuferId}")
-    public ResponseEntity<Void> deleteKaeufer(@PathVariable Long kaeuferId) {
-        kaeuferService.deleteKaeufer(kaeuferId);
+    public ResponseEntity<Void> deleteKaeufer(@PathVariable String apiKey,@PathVariable Long kaeuferId) {
+        kaeuferService.deleteKaeufer(apiKey,kaeuferId);
         return ResponseEntity.noContent().build();
     }
 

@@ -42,8 +42,9 @@ public class PersonRestController {
     }
 
     @PostMapping
-    public ResponseEntity<PersonDto> createPerson(@RequestBody PersonDto personDto) {
+    public ResponseEntity<PersonDto> createPerson(@RequestHeader("apiKey") String apiKey,@RequestBody PersonDto personDto) {
         Person person = personService.createPerson(
+                apiKey,
                 new PersonCreateCommand(
                         personDto.vorname(),
                         personDto.nachname(),
@@ -56,20 +57,20 @@ public class PersonRestController {
     }
 
     @PutMapping("/{personId}/email")
-    public ResponseEntity<PersonDto> updatePersonEmail(@RequestBody PersonUpdateEmailCommand command) {
-        Person person = personService.updatePersonEmail(command);
+    public ResponseEntity<PersonDto> updatePersonEmail(@PathVariable String apiKey,@RequestBody PersonUpdateEmailCommand command) {
+        Person person = personService.updatePersonEmail(apiKey,command);
         return ResponseEntity.ok(new PersonDto(person));
     }
 
     @PutMapping("/{personId}/telefonnummer")
-    public ResponseEntity<PersonDto> updatePersonTelefonnummer(@RequestBody PersonUpdateTelCommand command) {
-        Person person = personService.updatePersonTel(command);
+    public ResponseEntity<PersonDto> updatePersonTelefonnummer(@PathVariable String apiKey,@RequestBody PersonUpdateTelCommand command) {
+        Person person = personService.updatePersonTel(apiKey,command);
         return ResponseEntity.ok(new PersonDto(person));
     }
 
     @DeleteMapping("/{personId}")
-    public ResponseEntity<Void> deletePerson(@PathVariable Long personId) {
-        personService.deletePerson(personId);
+    public ResponseEntity<Void> deletePerson(@PathVariable String apiKey,@PathVariable Long personId) {
+        personService.deletePerson(apiKey,personId);
         return ResponseEntity.noContent().build();
     }
 
