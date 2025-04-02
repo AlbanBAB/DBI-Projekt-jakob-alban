@@ -8,6 +8,7 @@ import com.example.ciuban_babatinca_pos.domain.Modell;
 import java.time.LocalDate;
 
 public record AutoDto(
+        Long id,
         Kennzeichen kennzeichen,
         LocalDate garantie,
         String farbe,
@@ -16,7 +17,8 @@ public record AutoDto(
         KaeuferDto besitzer
 ) {
     public AutoDto(Auto a){
-        this(a.getKennzeichen(),
+        this(   a.getAutoId() != null ? a.getAutoId().id() : null,
+                a.getKennzeichen(),
                 a.getGarantie(),
                 a.getFarbe(),
                 a.getVorbesitzer(),

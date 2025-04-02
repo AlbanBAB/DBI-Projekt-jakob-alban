@@ -6,6 +6,7 @@ import com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp;
 import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
 
 public record MitarbeiterDto(
+        Long id,
         String vorname,
         String nachname,
         Telefonnummer tel,
@@ -14,6 +15,7 @@ public record MitarbeiterDto(
 ) {
     public MitarbeiterDto(Mitarbeiter m){
         this(
+                m.getId() != null ? m.getId().id() : null,
                 m.getVorname(),
                 m.getNachname(),
                 m.getTelefonnummer(),

@@ -1,5 +1,6 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
+import com.example.ciuban_babatinca_pos.domain.Vertrag;
 import com.example.ciuban_babatinca_pos.dtos.VertragDto;
 import com.example.ciuban_babatinca_pos.service.VertragService;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,35 @@ public class VertragRestController {
                 .orElse(ResponseEntity.notFound().build());
 
     }
+
+    @PostMapping
+    public ResponseEntity<VertragDto> createVertrag(@RequestBody VertragDto vertragDto) {
+        Vertrag vertrag = vertragService.createVertrag(
+                vertragDto.auto().id(),
+                vertragDto.kaeufer().id(),
+                vertragDto.verkaeufer().id()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(new VertragDto(vertrag));
+    }
+
+    @PutMapping("/{vertragId}/kaeufer")
+    public ResponseEntity<VertragDto> updateVertragKaeufer(@PathVariable Long vertragId, @RequestBody Long kaeuferId) {
+        Vertrag vertrag = vertragService.updateVertragkauefer(vertragId, kaeuferId);
+        return ResponseEntity.ok(new VertragDto(vertrag));
+    }
+
+    @PutMapping("/{vertragId}/auto")
+    public ResponseEntity<VertragDto> updateVertragAuto(@PathVariable Long vertragId, @RequestBody Long autoId) {
+        Vertrag vertrag = vertragService.updateVertragAuto(vertragId, autoId);
+        return ResponseEntity.ok(new VertragDto(vertrag));
+    }
+
+    @DeleteMapping("/{vertragId}")
+    public ResponseEntity<Void> deleteVertrag(@PathVariable Long vertragId) {
+        vertragService.deleteVertrag(vertragId);
+        return ResponseEntity.noContent().build();
+    }
+
 @ExceptionHandler(Throwable.class)
     public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
         var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"Something went wrong");

@@ -1,5 +1,6 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
+import com.example.ciuban_babatinca_pos.domain.Garage;
 import com.example.ciuban_babatinca_pos.service.GarageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -31,6 +32,28 @@ public class GarageRestController {
                 .orElse(ResponseEntity.notFound().build());
 
     }
+
+    @PostMapping
+    public ResponseEntity<GarageDto> createGarage(@RequestBody GarageDto garageDto) {
+        Garage garage = garageService.createGarage(
+                garageDto.bezeichnung(),
+                garageDto.plaetze(),
+                garageDto.adresse(),
+                garageDto.aufsicht().getId().id()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(new GarageDto(garage));
+    }
+
+
+
+
+    @DeleteMapping("/{garageId}")
+    public ResponseEntity<Void> deleteGarage(@PathVariable Long garageId) {
+        garageService.deleteGarage(garageId);
+        return ResponseEntity.noContent().build();
+    }
+
+
 
     @ExceptionHandler(Throwable.class)
     public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
