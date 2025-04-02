@@ -65,25 +65,26 @@ public class VertragService {
     public Vertrag updateVertragAuto(String apiKey, VertragUpdateAutoCommand command) {
         validateApiKey(apiKey);
 
-        Vertrag vertrag = getVertrag(command.vertragId())
-                .orElseThrow(() -> new ServiceException("Vertrag nicht gefunden"));
+        Vertrag vertrag = vertragRepository.findById(new Vertrag.VertragId(command.vertragId()))
+                .orElseThrow(() -> new EntityNotFoundException("Vertrag mit ID " + command.vertragId() + " nicht gefunden"));
 
         Auto auto = autoRepository.findById(new Auto.AutoId(command.autoId()))
-                .orElseThrow(() -> new EntityNotFoundException("Auto not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + command.autoId() + " nicht gefunden"));
 
         vertrag.setAuto(auto);
         return vertragRepository.save(vertrag);
     }
 
+
     @Transactional
     public Vertrag updateVertragKaeufer(String apiKey, VertragUpdateKaeuferCommand command) {
         validateApiKey(apiKey);
 
-        Vertrag vertrag = getVertrag(command.vertragId())
-                .orElseThrow(() -> new ServiceException("Vertrag nicht gefunden"));
+        Vertrag vertrag = vertragRepository.findById(new Vertrag.VertragId(command.vertragId()))
+                .orElseThrow(() -> new EntityNotFoundException("Vertrag mit ID " + command.vertragId() + " nicht gefunden"));
 
         Kaeufer kaeufer = kaeuferRepository.findById(new Person.PersonId(command.KaeuferId()))
-                .orElseThrow(() -> new EntityNotFoundException("Kaeufer not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Kaeufer mit ID " + command.KaeuferId() + " nicht gefunden"));
 
         vertrag.setKaeufer(kaeufer);
         return vertragRepository.save(vertrag);
@@ -93,10 +94,14 @@ public class VertragService {
     public void deleteVertrag(String apiKey, Long vertragId) {
         validateApiKey(apiKey);
 
-        Vertrag vertrag = getVertrag(vertragId)
-                .orElseThrow(() -> new ServiceException("Vertrag nicht gefunden"));
+        Vertrag vertrag = vertragRepository.findById(new Vertrag.VertragId(vertragId))
+                .orElseThrow(() -> new EntityNotFoundException("Vertrag mit ID " + vertragId + " nicht gefunden"));
 
-        vertragRepository.delete(vertrag);
+        try {
+            vertragRepository.delete(vertrag);
+        } catch (Exception e) {
+            throw new ServiceException("Fehler beim Löschen des Vertrages", e);
+        }
     }
 
     private void validateApiKey(String apiKey) {

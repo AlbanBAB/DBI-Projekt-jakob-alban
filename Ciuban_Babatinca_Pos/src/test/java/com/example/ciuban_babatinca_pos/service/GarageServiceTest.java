@@ -114,14 +114,15 @@ class GarageServiceTest {
     }
 
     @Test
-    void updateGarage_should_throw_ServiceException_when_garage_not_found() {
+    void updateGarage_should_throw_EntityNotFoundException_when_garage_not_found() {
         var command = new GarageUpdateAufsichtCommand(1L, 99L);
 
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("valid-api-key"));
         when(garageRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> garageService.updateGaragemitarbeiter("valid-api-key", command));
+        assertThrows(EntityNotFoundException.class, () -> garageService.updateGaragemitarbeiter("valid-api-key", command));
     }
+
 
     @Test
     void updateGarage_should_throw_ServiceException_when_mitarbeiter_not_found() {
@@ -143,12 +144,13 @@ class GarageServiceTest {
     }
 
     @Test
-    void deleteGarage_should_throw_ServiceException_when_garage_not_found() {
+    void deleteGarage_should_throw_EntityNotFoundException_when_garage_not_found() {
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("valid-api-key"));
         when(garageRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> garageService.deleteGarage("valid-api-key", 1L));
+        assertThrows(EntityNotFoundException.class, () -> garageService.deleteGarage("valid-api-key", 1L));
     }
+
 
     @Test
     void deleteGarage_should_delete_garage_when_found() {

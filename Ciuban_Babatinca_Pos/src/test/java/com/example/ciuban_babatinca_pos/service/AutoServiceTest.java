@@ -63,13 +63,14 @@ class AutoServiceTest {
     }
 
     @Test
-    void createAuto_should_throw_EntityNotFoundException_when_kaeufer_not_found() {
+    void createAuto_should_throw_ServiceException_when_kaeufer_not_found() {
         var command = new AutoCreateCommand("W123455", "Rot", 1, new Modell("VW", "Polo", 150, 5, Karosserie.SUV, Getriebe.AUTOMATIK), 99L);
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("valid"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(EntityNotFoundException.class, () -> autoService.createAuto("valid-key", command));
+        assertThrows(ServiceException.class, () -> autoService.createAuto("valid-key", command));
     }
+
 
     @Test
     void createAuto_should_throw_ServiceException_when_save_fails() {
@@ -105,13 +106,13 @@ class AutoServiceTest {
     }
 
     @Test
-    void updateAutoFarbe_should_throw_ServiceException_when_auto_not_found() {
+    void updateAutoFarbe_should_throw_EntityNotFoundException_when_auto_not_found() {
         var command = new AutoUpdateFarbeCommand(1L, "Blau");
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("valid"));
         when(autoRepository.findById(any())).thenReturn(Optional.empty());
-
-        assertThrows(ServiceException.class, () -> autoService.updateAutoFarbe("valid-key", command));
+        assertThrows(EntityNotFoundException.class, () -> autoService.updateAutoFarbe("valid-key", command));
     }
+
 
     @Test
     void can_update_auto_vorbesitzer() {
@@ -135,13 +136,14 @@ class AutoServiceTest {
     }
 
     @Test
-    void updateAutoVorbesitzer_should_throw_ServiceException_when_auto_not_found() {
+    void updateAutoVorbesitzer_should_throw_EntityNotFoundException_when_auto_not_found() {
         var command = new AutoUpdateVorbesitzerCommand(1L, 2);
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("valid"));
         when(autoRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> autoService.updateAutoVorbesitzer("valid-key", command));
+        assertThrows(EntityNotFoundException.class, () -> autoService.updateAutoVorbesitzer("valid-key", command));
     }
+
 
     @Test
     void can_delete_auto() {
@@ -192,11 +194,10 @@ class AutoServiceTest {
     }
 
     @Test
-    void getAuto_should_return_empty_when_not_found() {
+    void getAuto_should_throw_EntityNotFoundException_when_auto_not_found() {
         when(autoRepository.findById(any())).thenReturn(Optional.empty());
 
-        var result = autoService.getAuto(1L);
-
-        assertThat(result).isEmpty();
+        assertThrows(EntityNotFoundException.class, () -> autoService.getAuto(1L));
     }
+
 }

@@ -1,8 +1,9 @@
 package com.example.ciuban_babatinca_pos.service;
 
+import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferUpdateEmailCommand;
+import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferUpdateTelCommand;
 import com.example.ciuban_babatinca_pos.commands.PersonCommands.*;
 import com.example.ciuban_babatinca_pos.domain.Kaeufer;
-import com.example.ciuban_babatinca_pos.domain.Mitarbeiter;
 import com.example.ciuban_babatinca_pos.domain.Person;
 import com.example.ciuban_babatinca_pos.persistence.PersonRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
@@ -54,8 +55,9 @@ public class PersonService {
     public Person updatePersonEmail(String apiKey, PersonUpdateEmailCommand command) {
         validateApiKey(apiKey);
 
-        Person person = personRepository.findById(new Kaeufer.PersonId(command.personId()))
-                .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + command.personId() + " nicht gefunden"));
+        Person person = personRepository.findById(new Person.PersonId(command.personId()))
+                .orElseThrow(() -> new EntityNotFoundException("Person mit ID " + command.personId() + " nicht gefunden"));
+
         person.setEmail(command.email());
         return personRepository.save(person);
     }
@@ -64,8 +66,9 @@ public class PersonService {
     public Person updatePersonTel(String apiKey, PersonUpdateTelCommand command) {
         validateApiKey(apiKey);
 
-        Person person = personRepository.findById(new Kaeufer.PersonId(command.personId()))
-                .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + command.personId() + " nicht gefunden"));
+        Person person = personRepository.findById(new Person.PersonId(command.personId()))
+                .orElseThrow(() -> new EntityNotFoundException("Person mit ID " + command.personId() + " nicht gefunden"));
+
         person.setTelefonnummer(command.tel());
         return personRepository.save(person);
     }
@@ -74,12 +77,13 @@ public class PersonService {
     public void deletePerson(String apiKey, Long personId) {
         validateApiKey(apiKey);
 
-        Person person = personRepository.findById(new Kaeufer.PersonId(personId))
-                .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + personId + " nicht gefunden"));
+        Person person = personRepository.findById(new Person.PersonId(personId))
+                .orElseThrow(() -> new EntityNotFoundException("Person mit ID " + personId + " nicht gefunden"));
+
         try {
             personRepository.delete(person);
         } catch (Exception e) {
-            throw new ServiceException("Fehler beim Löschen der Person", e);
+            throw new ServiceException("Fehler beim Löschen des Person", e);
         }
     }
 

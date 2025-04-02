@@ -6,6 +6,7 @@ import com.example.ciuban_babatinca_pos.commands.MitarbeiterCommands.Mitarbeiter
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.MitarbeiterRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -101,15 +102,16 @@ class MitarbeiterServiceTest {
     }
 
     @Test
-    void updateMitarbeiterEmail_should_throw_ServiceException_when_not_found() {
+    void updateMitarbeiterEmail_should_throw_EntityNotFoundException_when_not_found() {
         var apiKey = "validApiKey";
         var command = new MitarbeiterUpdateEmailCommand(1L, new Email("neueemail@gmail.com"));
 
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of(apiKey));
         when(mitarbeiterRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> mitarbeiterService.updateMitarbeiterEmail(apiKey, command));
+        assertThrows(EntityNotFoundException.class, () -> mitarbeiterService.updateMitarbeiterEmail(apiKey, command));
     }
+
 
     @Test
     void can_update_mitarbeiter_telefonnummer() {
@@ -136,14 +138,15 @@ class MitarbeiterServiceTest {
     }
 
     @Test
-    void updateMitarbeiterTel_should_throw_ServiceException_when_not_found() {
+    void updateMitarbeiterTel_should_throw_EntityNotFoundException_when_not_found() {
         var apiKey = "validApiKey";
         var command = new MitarbeiterUpdateTelCommand(1L, new Telefonnummer("+430123456789"));
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of(apiKey));
         when(mitarbeiterRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> mitarbeiterService.updateMitarbeiterTel(apiKey, command));
+        assertThrows(EntityNotFoundException.class, () -> mitarbeiterService.updateMitarbeiterTel(apiKey, command));
     }
+
 
 
     @Test
@@ -169,12 +172,13 @@ class MitarbeiterServiceTest {
     }
 
     @Test
-    void deleteMitarbeiter_should_throw_ServiceException_when_not_found() {
+    void deleteMitarbeiter_should_throw_EntityNotFoundException_when_not_found() {
         var apiKey = "validApiKey";
 
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of(apiKey));
         when(mitarbeiterRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> mitarbeiterService.deleteMitarbeiter(apiKey, 1L));
+        assertThrows(EntityNotFoundException.class, () -> mitarbeiterService.deleteMitarbeiter(apiKey, 1L));
     }
+
 }

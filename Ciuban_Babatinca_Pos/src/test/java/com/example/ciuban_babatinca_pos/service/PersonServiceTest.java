@@ -1,12 +1,15 @@
 package com.example.ciuban_babatinca_pos.service;
 
+import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferUpdateTelCommand;
 import com.example.ciuban_babatinca_pos.commands.PersonCommands.*;
 import com.example.ciuban_babatinca_pos.domain.Email;
+import com.example.ciuban_babatinca_pos.domain.Kaeufer;
 import com.example.ciuban_babatinca_pos.domain.Person;
 import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
 import com.example.ciuban_babatinca_pos.persistence.PersonRepository;
 import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,23 +75,19 @@ class PersonServiceTest {
 
     @Test
     void can_update_person_email() {
+        String apiKey = "validApiKey";
         var command = new PersonUpdateEmailCommand(1L, new Email("neueemail@gmail.com"));
         var person = new Person();
+
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(personRepository.findById(any())).thenReturn(Optional.of(person));
         when(personRepository.save(any(Person.class))).thenReturn(person);
 
-        var result = personService.updatePersonEmail("validApiKey", command);
+        var result = personService.updatePersonEmail(apiKey, command);
 
         assertThat(result.getEmail()).isEqualTo(command.email());
     }
 
-    @Test
-    void updatePersonEmail_should_throw_ServiceException_when_not_found() {
-        var command = new PersonUpdateEmailCommand(1L, new Email("neueemail@gmail.com"));
-        when(personRepository.findById(any())).thenReturn(Optional.empty());
-
-        assertThrows(ServiceException.class, () -> personService.updatePersonEmail("validApiKey", command));
-    }
 
     @Test
     void updatePersonEmail_should_throw_SecurityException_when_apiKey_invalid() {
@@ -99,24 +98,32 @@ class PersonServiceTest {
     }
 
     @Test
-    void can_update_person_telefonnummer() {
+    void can_update_person_tel() {
+        String apiKey = "validApiKey";
         var command = new PersonUpdateTelCommand(1L, new Telefonnummer("+430123456789"));
         var person = new Person();
+
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(personRepository.findById(any())).thenReturn(Optional.of(person));
         when(personRepository.save(any(Person.class))).thenReturn(person);
 
-        var result = personService.updatePersonTel("validApiKey", command);
+        var result = personService.updatePersonTel(apiKey, command);
 
         assertThat(result.getTelefonnummer()).isEqualTo(command.tel());
     }
 
+
     @Test
-    void updatePersonTel_should_throw_ServiceException_when_not_found() {
-        var command = new PersonUpdateTelCommand(1L, new Telefonnummer("+430123456789"));
+    void updatePersonEmail_should_throw_EntityNotFoundException_when_not_found() {
+        String apiKey = "validApiKey";
+        var command = new PersonUpdateEmailCommand(1L, new Email("neueemail@gmail.com"));
+
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(personRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> personService.updatePersonTel("validApiKey", command));
+        assertThrows(EntityNotFoundException.class, () -> personService.updatePersonEmail(apiKey, command));
     }
+
 
     @Test
     void updatePersonTel_should_throw_SecurityException_when_apiKey_invalid() {
@@ -127,10 +134,14 @@ class PersonServiceTest {
     }
 
     @Test
-    void deletePerson_should_throw_ServiceException_when_not_found() {
+    void deletePerson_should_throw_EntityNotFoundException_when_not_found() {
+        String apiKey = "validApiKey";
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(personRepository.findById(any())).thenReturn(Optional.empty());
-        assertThrows(ServiceException.class, () -> personService.deletePerson("validApiKey", 1L));
+
+        assertThrows(EntityNotFoundException.class, () -> personService.deletePerson(apiKey, 1L));
     }
+
 
     @Test
     void deletePerson_should_throw_SecurityException_when_apiKey_invalid() {
@@ -141,12 +152,16 @@ class PersonServiceTest {
 
     @Test
     void can_delete_person() {
+        String apiKey = "validApiKey";
         var person = new Person();
+
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(personRepository.findById(any())).thenReturn(Optional.of(person));
         doNothing().when(personRepository).delete(any(Person.class));
 
-        personService.deletePerson("validApiKey", 1L);
+        personService.deletePerson(apiKey, 1L);
 
         verify(personRepository, times(1)).delete(person);
     }
+
 }

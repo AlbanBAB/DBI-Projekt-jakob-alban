@@ -4,6 +4,7 @@ import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.*;
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -100,14 +101,15 @@ class KaeuferServiceTest {
     }
 
     @Test
-    void updateKaeuferEmail_should_throw_ServiceException_when_not_found() {
+    void updateKaeuferEmail_should_throw_EntityNotFoundException_when_not_found() {
         String apiKey = "validApiKey";
         var command = new KaeuferUpdateEmailCommand(1L, new Email("neueemail@gmail.com"));
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> kaeuferService.updateKaeuferEmail(apiKey, command));
+        assertThrows(EntityNotFoundException.class, () -> kaeuferService.updateKaeuferEmail(apiKey, command));
     }
+
 
     @Test
     void can_update_kaeufer_tel() {
@@ -136,13 +138,14 @@ class KaeuferServiceTest {
     }
 
     @Test
-    void deleteKaeufer_should_throw_ServiceException_when_not_found() {
+    void deleteKaeufer_should_throw_EntityNotFoundException_when_not_found() {
         String apiKey = "validApiKey";
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(ServiceException.class, () -> kaeuferService.deleteKaeufer(apiKey, 1L));
+        assertThrows(EntityNotFoundException.class, () -> kaeuferService.deleteKaeufer(apiKey, 1L));
     }
+
 
     @Test
     void deleteKaeufer_should_throw_SecurityException_when_invalid_api_key() {
