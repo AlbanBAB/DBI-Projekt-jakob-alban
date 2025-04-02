@@ -15,6 +15,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @RestController
@@ -25,9 +26,14 @@ public class AutoRestController {
 
     @GetMapping
     public ResponseEntity<List<AutoDto>> getAllAutos() {
-        return ResponseEntity.ok(autoservice.getAll()
+        List<AutoDto> autos = autoservice.getAll()
                 .stream()
-                .map(AutoDto::new).toList());
+                .map(AutoDto::new)
+                .collect(Collectors.toList());
+        if (autos.isEmpty()) {
+            return ResponseEntity.noContent().build(); // Gibt 204 No Content zurück
+        }
+        return ResponseEntity.ok(autos); // Gibt 200 OK mit der Liste zurück
     }
 
     @GetMapping("/{autoId}")

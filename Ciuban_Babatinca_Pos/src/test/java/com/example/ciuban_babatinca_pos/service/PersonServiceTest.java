@@ -37,7 +37,7 @@ class PersonServiceTest {
 
     @Test
     void can_create_person() {
-        var command = new PersonCreateCommand("Alban", "Babatinca", LocalDate.of(1990, 1, 1), new Telefonnummer("+430123456789"), new Email("alban@spnegergasse.at"), null);
+        var command = new PersonCreateCommand("Alban", "Babatinca", LocalDate.of(1990, 1, 1), new Telefonnummer("+430123456789"), new Email("alban@spnegergasse.at"));
         var person = new Person(command.vorname(), command.nachname(), command.geb(), command.tel(), command.email());
 
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.of("validApiKey"));
@@ -52,7 +52,7 @@ class PersonServiceTest {
 
     @Test
     void createPerson_should_throw_SecurityException_when_apiKey_invalid() {
-        var command = new PersonCreateCommand("Alban", "Babatinca", LocalDate.of(1990, 1, 1), new Telefonnummer("+430123456789"), new Email("alban@spnegergasse.at"), null);
+        var command = new PersonCreateCommand("Alban", "Babatinca", LocalDate.of(1990, 1, 1), new Telefonnummer("+430123456789"), new Email("alban@spnegergasse.at"));
 
         when(apiKeyService.validateApiKey(any())).thenReturn(Optional.empty());
 
