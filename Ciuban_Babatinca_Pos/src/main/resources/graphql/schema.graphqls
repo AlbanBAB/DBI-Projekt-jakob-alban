@@ -2,7 +2,7 @@ type Auto {
     kennzeichen: String
     garantie: String
     farbe: String
-    vorbesitzer: int
+    vorbesitzer: Int
     modell: Modell
     besitzer: Kaeufer
 }
@@ -10,8 +10,8 @@ type Auto {
 type Modell {
     marke: String
     modell: String
-    leistung: int
-    sitze: int
+    leistung: Int
+    sitze: Int
 }
 
 type Kaeufer {
@@ -30,5 +30,5 @@ type Adresse {
 }
 
 type Query {
-    autos: [autos]
+    autos: [Auto]
 }
