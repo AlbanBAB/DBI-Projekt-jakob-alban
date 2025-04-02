@@ -39,8 +39,9 @@ public class GarageRestController {
     }
 
     @PostMapping
-    public ResponseEntity<GarageDto> createGarage(@RequestBody GarageDto garageDto) {
+    public ResponseEntity<GarageDto> createGarage(@RequestHeader("apiKey") String apiKey, @RequestBody GarageDto garageDto) {
         Garage garage = garageService.createGarage(
+                apiKey,
                 new GarageCreateCommand(
                 garageDto.bezeichnung(),
                 garageDto.plaetze(),
@@ -52,16 +53,16 @@ public class GarageRestController {
     }
 
     @PutMapping("/{apiKey}/mitarbeiter")
-    public ResponseEntity<GarageDto> updateGaragemitarbeiter(@RequestBody GarageUpdateAufsichtCommand command) {
-        Garage garage = garageService.updateGaragemitarbeiter(command);
+    public ResponseEntity<GarageDto> updateGaragemitarbeiter(@PathVariable String apiKey,@RequestBody GarageUpdateAufsichtCommand command) {
+        Garage garage = garageService.updateGaragemitarbeiter(apiKey,command);
         return ResponseEntity.ok(new GarageDto(garage));
     }
 
 
 
-    @DeleteMapping("/{garageId}")
-    public ResponseEntity<Void> deleteGarage(@PathVariable Long garageId) {
-        garageService.deleteGarage(garageId);
+    @DeleteMapping("/{apiKey}")
+    public ResponseEntity<Void> deleteGarage(@PathVariable String apiKey, @PathVariable Long garageId) {
+        garageService.deleteGarage(apiKey,garageId);
         return ResponseEntity.noContent().build();
     }
 
