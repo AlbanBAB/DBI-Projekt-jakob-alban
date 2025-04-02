@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 @Service
@@ -52,9 +53,9 @@ public class AutoService {
         return autoRepository.findAll();
     }
 
-    public Auto getAuto(Long autoId) {
-        return autoRepository.findById(new Auto.AutoId(autoId))
-                .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + autoId + " nicht gefunden"));
+    public Optional<Auto> getAuto(Long autoId) {
+        return Optional.ofNullable(autoRepository.findById(new Auto.AutoId(autoId))
+                .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + autoId + " nicht gefunden")));
     }
 
     @Transactional

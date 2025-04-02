@@ -170,7 +170,6 @@ class AutoServiceTest {
         assertThrows(SecurityException.class, () -> autoService.deleteAuto("invalid-key", 1L));
     }
 
-    // Tests für getAll und getAuto
     @Test
     void can_get_all_autos() {
         var autos = List.of(new Auto(), new Auto());
@@ -188,14 +187,16 @@ class AutoServiceTest {
 
         var result = autoService.getAuto(1L);
 
-        assertThat(result).isNotNull();
-        assertThat(result).isEqualTo(auto);
+        assertThat(result).isPresent();
+        assertThat(result.get()).isEqualTo(auto);
     }
 
     @Test
-    void getAuto_should_throw_EntityNotFoundException_when_auto_not_found() {
+    void getAuto_should_return_empty_when_not_found() {
         when(autoRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(EntityNotFoundException.class, () -> autoService.getAuto(1L));
+        var result = autoService.getAuto(1L);
+
+        assertThat(result).isEmpty();
     }
 }

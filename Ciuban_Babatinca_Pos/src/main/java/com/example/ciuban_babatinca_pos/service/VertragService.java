@@ -57,7 +57,8 @@ public class VertragService {
     }
 
     public Optional<Vertrag> getVertrag(Long vertragId) {
-        return vertragRepository.findById(new Vertrag.VertragId(vertragId));
+        return Optional.ofNullable(vertragRepository.findById(new Vertrag.VertragId(vertragId))
+                .orElseThrow(() -> new EntityNotFoundException("Vertrag mit ID " + vertragId + " nicht gefunden")));
     }
 
     @Transactional

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 @Service
@@ -42,9 +43,9 @@ public class KaeuferService {
         return kaeuferRepository.findAll();
     }
 
-    public Kaeufer getKaeufer(Long kaeuferId) {
-        return kaeuferRepository.findById(new Kaeufer.PersonId(kaeuferId))
-                .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + kaeuferId + " nicht gefunden"));
+    public Optional<Kaeufer> getKaeufer(Long kaeuferId) {
+        return Optional.ofNullable(kaeuferRepository.findById(new Kaeufer.PersonId(kaeuferId))
+                .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + kaeuferId + " nicht gefunden")));
     }
 
     @Transactional

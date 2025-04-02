@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 @Service
@@ -49,9 +50,9 @@ public class GarageService {
         return garageRepository.findAll();
     }
 
-    public Garage getGarage(Long garageId) {
-        return garageRepository.findById(new Garage.GarageID(garageId))
-                .orElseThrow(() -> new EntityNotFoundException("Garage mit ID " + garageId + " nicht gefunden"));
+    public Optional<Garage> getGarage(Long garageId) {
+        return Optional.ofNullable(garageRepository.findById(new Garage.GarageID(garageId))
+                .orElseThrow(() -> new EntityNotFoundException("Garage mit ID " + garageId + " nicht gefunden")));
     }
 
     @Transactional
