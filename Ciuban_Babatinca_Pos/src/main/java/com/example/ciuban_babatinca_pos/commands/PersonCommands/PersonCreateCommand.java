@@ -17,8 +17,6 @@ public record PersonCreateCommand(
         @NotNull
         Telefonnummer tel,
         @NotNull
-        Email email,
-        @NotNull
-        Adresse adresse
+        Email email
         ) {
 }

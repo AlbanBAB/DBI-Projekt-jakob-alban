@@ -1,6 +1,11 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
+import com.example.ciuban_babatinca_pos.commands.AutoCommands.AutoUpdateFarbeCommand;
+import com.example.ciuban_babatinca_pos.commands.GarageCommands.GarageCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.GarageCommands.GarageUpdateAufsichtCommand;
+import com.example.ciuban_babatinca_pos.domain.Auto;
 import com.example.ciuban_babatinca_pos.domain.Garage;
+import com.example.ciuban_babatinca_pos.dtos.AutoDto;
 import com.example.ciuban_babatinca_pos.service.GarageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,14 +41,21 @@ public class GarageRestController {
     @PostMapping
     public ResponseEntity<GarageDto> createGarage(@RequestBody GarageDto garageDto) {
         Garage garage = garageService.createGarage(
+                new GarageCreateCommand(
                 garageDto.bezeichnung(),
                 garageDto.plaetze(),
                 garageDto.adresse(),
                 garageDto.aufsicht().getId().id()
+                )
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(new GarageDto(garage));
     }
 
+    @PutMapping("/{apiKey}/mitarbeiter")
+    public ResponseEntity<GarageDto> updateGaragemitarbeiter(@RequestBody GarageUpdateAufsichtCommand command) {
+        Garage garage = garageService.updateGaragemitarbeiter(command);
+        return ResponseEntity.ok(new GarageDto(garage));
+    }
 
 
 

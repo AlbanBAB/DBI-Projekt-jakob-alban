@@ -1,5 +1,10 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
+import com.example.ciuban_babatinca_pos.commands.AutoCommands.AutoCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferUpdateAdresseCommand;
+import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferUpdateEmailCommand;
+import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferUpdateTelCommand;
 import com.example.ciuban_babatinca_pos.domain.Adresse;
 import com.example.ciuban_babatinca_pos.domain.Email;
 import com.example.ciuban_babatinca_pos.domain.Kaeufer;
@@ -41,31 +46,32 @@ public class KaeuferRestController {
     @PostMapping
     public ResponseEntity<KaeuferDto> createKaeufer(@RequestBody KaeuferDto kaeuferDto) {
         Kaeufer kaeufer = kaeuferService.createKaeufer(
-                kaeuferDto.vorname(),
-                kaeuferDto.nachname(),
-                kaeuferDto.tel(),
-                kaeuferDto.email(),
-                kaeuferDto.adresse()
+                new KaeuferCreateCommand(
+                        kaeuferDto.vorname(),
+                        kaeuferDto.nachname(),
+                        kaeuferDto.tel(),
+                        kaeuferDto.email(),
+                        kaeuferDto.adresse()
+                )
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(new KaeuferDto(kaeufer));
     }
 
-
     @PutMapping("/{kaeuferId}/email")
-    public ResponseEntity<KaeuferDto> updateKaeuferEmail(@PathVariable Long kaeuferId, @RequestBody Email neueEmail) {
-        Kaeufer kaeufer = kaeuferService.updateKaeuferemail(kaeuferId, neueEmail);
+    public ResponseEntity<KaeuferDto> updateKaeuferEmail(@RequestBody KaeuferUpdateEmailCommand command) {
+        Kaeufer kaeufer = kaeuferService.updateKaeuferEmail(command);
         return ResponseEntity.ok(new KaeuferDto(kaeufer));
     }
 
     @PutMapping("/{kaeuferId}/telefonnummer")
-    public ResponseEntity<KaeuferDto> updateKaeuferTelefonnummer(@PathVariable Long kaeuferId, @RequestBody Telefonnummer neueTelefonnummer) {
-        Kaeufer kaeufer = kaeuferService.updateKaeuferTel(kaeuferId, neueTelefonnummer);
+    public ResponseEntity<KaeuferDto> updateKaeuferTelefonnummer(@RequestBody KaeuferUpdateTelCommand command) {
+        Kaeufer kaeufer = kaeuferService.updateKaeuferTel(command);
         return ResponseEntity.ok(new KaeuferDto(kaeufer));
     }
 
     @PutMapping("/{kaeuferId}/adresse")
-    public ResponseEntity<KaeuferDto> updateKaeuferAdresse(@PathVariable Long kaeuferId, @RequestBody Adresse neueAdresse) {
-        Kaeufer kaeufer = kaeuferService.updateKaeuferAdr(kaeuferId, neueAdresse);
+    public ResponseEntity<KaeuferDto> updateKaeuferAdresse(@RequestBody KaeuferUpdateAdresseCommand command) {
+        Kaeufer kaeufer = kaeuferService.updateKaeuferAdresse(command);
         return ResponseEntity.ok(new KaeuferDto(kaeufer));
     }
 

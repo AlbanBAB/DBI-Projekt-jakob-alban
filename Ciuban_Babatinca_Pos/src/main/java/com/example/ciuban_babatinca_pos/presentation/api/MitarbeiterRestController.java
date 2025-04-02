@@ -1,5 +1,8 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
+import com.example.ciuban_babatinca_pos.commands.MitarbeiterCommands.MitarbeiterCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.MitarbeiterCommands.MitarbeiterUpdateEmailCommand;
+import com.example.ciuban_babatinca_pos.commands.MitarbeiterCommands.MitarbeiterUpdateTelCommand;
 import com.example.ciuban_babatinca_pos.domain.Email;
 import com.example.ciuban_babatinca_pos.domain.Mitarbeiter;
 import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
@@ -39,24 +42,26 @@ public class MitarbeiterRestController {
     @PostMapping
     public ResponseEntity<MitarbeiterDto> createMitarbeiter(@RequestBody MitarbeiterDto mitarbeiterDto) {
         Mitarbeiter mitarbeiter = mitarbeiterService.createMitarbeiter(
+                new MitarbeiterCreateCommand(
                 mitarbeiterDto.vorname(),
                 mitarbeiterDto.nachname(),
                 mitarbeiterDto.tel(),
                 mitarbeiterDto.email(),
                 mitarbeiterDto.typ()
+                )
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(new MitarbeiterDto(mitarbeiter));
     }
 
     @PutMapping("/{mitarbeiterId}/email")
-    public ResponseEntity<MitarbeiterDto> updateMitarbeiterEmail(@PathVariable Long mitarbeiterId, @RequestBody Email neueEmail) {
-        Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiteremail(mitarbeiterId, neueEmail);
+    public ResponseEntity<MitarbeiterDto> updateMitarbeiterEmail(@RequestBody MitarbeiterUpdateEmailCommand command) {
+        Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiterEmail(command);
         return ResponseEntity.ok(new MitarbeiterDto(mitarbeiter));
     }
 
     @PutMapping("/{mitarbeiterId}/telefonnummer")
-    public ResponseEntity<MitarbeiterDto> updateMitarbeiterTelefonnummer(@PathVariable Long mitarbeiterId, @RequestBody Telefonnummer neueTelefonnummer) {
-        Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeitertel(mitarbeiterId, neueTelefonnummer);
+    public ResponseEntity<MitarbeiterDto> updateMitarbeiterTelefonnummer(@RequestBody MitarbeiterUpdateTelCommand command) {
+        Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiterTel(command);
         return ResponseEntity.ok(new MitarbeiterDto(mitarbeiter));
     }
 

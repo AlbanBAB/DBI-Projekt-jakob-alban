@@ -1,5 +1,8 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
+import com.example.ciuban_babatinca_pos.commands.AutoCommands.AutoCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.AutoCommands.AutoUpdateFarbeCommand;
+import com.example.ciuban_babatinca_pos.commands.AutoCommands.AutoUpdateVorbesitzerCommand;
 import com.example.ciuban_babatinca_pos.domain.Auto;
 import com.example.ciuban_babatinca_pos.dtos.AutoDto;
 import com.example.ciuban_babatinca_pos.service.AutoService;
@@ -37,34 +40,37 @@ public class AutoRestController {
     }
 
     @PostMapping
-    public ResponseEntity<AutoDto> createAuto(@RequestBody AutoDto autoDto) {
+    public ResponseEntity<AutoDto> createAuto(@RequestHeader("apiKey") String apiKey,@RequestBody AutoDto autoDto) {
         Auto auto = autoservice.createAuto(
-                autoDto.kennzeichen(),
-                autoDto.farbe(),
-                autoDto.vorbesitzer(),
-                autoDto.modell(),
-                autoDto.besitzer().id()
+             apiKey,
+                new AutoCreateCommand(
+                        autoDto.kennzeichen().toString(), // TODO: Wenn im Command der Kennzeichen geändert wird dann hier auch
+                        autoDto.farbe(),
+                        autoDto.vorbesitzer(),
+                        autoDto.modell(),
+                        autoDto.besitzer().id()
+                )
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(new AutoDto(auto));
     }
 
 
-    @PutMapping("/{autoId}/farbe")
-    public ResponseEntity<AutoDto> updateAutoFarbe(@PathVariable Long autoId, @RequestBody String neueFarbe) {
-        Auto auto = autoservice.updateAutofarbe(autoId, neueFarbe);
+    @PutMapping("/{apiKey}/farbe")
+    public ResponseEntity<AutoDto> updateAutoFarbe(@PathVariable String apiKey,  @RequestBody AutoUpdateFarbeCommand command) {
+        Auto auto = autoservice.updateAutoFarbe(apiKey,command);
         return ResponseEntity.ok(new AutoDto(auto));
     }
 
-    @PutMapping("/{autoId}/vorbesitzer")
-    public ResponseEntity<AutoDto> updateAutoVorbesitzer(@PathVariable Long autoId, @RequestBody int neueVorbesitzer) {
-        Auto auto = autoservice.updateAutovorbesitzer(autoId, neueVorbesitzer);
+    @PutMapping("/{apiKey}/vorbesitzer")
+    public ResponseEntity<AutoDto> updateAutoVorbesitzer(@PathVariable String apiKey, @RequestBody AutoUpdateVorbesitzerCommand command) {
+        Auto auto = autoservice.updateAutoVorbesitzer(apiKey, command);
         return ResponseEntity.ok(new AutoDto(auto));
     }
 
 
-    @DeleteMapping("/{autoId}")
-    public ResponseEntity<Void> deleteAuto(@PathVariable Long autoId) {
-        autoservice.deleteAuto(autoId);
+    @DeleteMapping("/{apiKey}")
+    public ResponseEntity<Void> deleteAuto(@PathVariable String apiKey,@PathVariable Long autoId) {
+        autoservice.deleteAuto(apiKey,autoId);
         return ResponseEntity.noContent().build();
     }
 

@@ -1,5 +1,8 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
+import com.example.ciuban_babatinca_pos.commands.PersonCommands.PersonCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.PersonCommands.PersonUpdateEmailCommand;
+import com.example.ciuban_babatinca_pos.commands.PersonCommands.PersonUpdateTelCommand;
 import com.example.ciuban_babatinca_pos.domain.Email;
 import com.example.ciuban_babatinca_pos.domain.Person;
 import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
@@ -41,24 +44,26 @@ public class PersonRestController {
     @PostMapping
     public ResponseEntity<PersonDto> createPerson(@RequestBody PersonDto personDto) {
         Person person = personService.createPerson(
-                personDto.vorname(),
-                personDto.nachname(),
-                personDto.geb(),
-                personDto.tel(),
-                personDto.email()
+                new PersonCreateCommand(
+                        personDto.vorname(),
+                        personDto.nachname(),
+                        personDto.geb(),
+                        personDto.tel(),
+                        personDto.email()
+                )
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(new PersonDto(person));
     }
 
     @PutMapping("/{personId}/email")
-    public ResponseEntity<PersonDto> updatePersonEmail(@PathVariable Long personId, @RequestBody Email neueEmail) {
-        Person person = personService.updatePersonemail(personId, neueEmail);
+    public ResponseEntity<PersonDto> updatePersonEmail(@RequestBody PersonUpdateEmailCommand command) {
+        Person person = personService.updatePersonEmail(command);
         return ResponseEntity.ok(new PersonDto(person));
     }
 
     @PutMapping("/{personId}/telefonnummer")
-    public ResponseEntity<PersonDto> updatePersonTelefonnummer(@PathVariable Long personId, @RequestBody Telefonnummer neueTelefonnummer) {
-        Person person = personService.updatePersonTel(personId, neueTelefonnummer);
+    public ResponseEntity<PersonDto> updatePersonTelefonnummer(@RequestBody PersonUpdateTelCommand command) {
+        Person person = personService.updatePersonTel(command);
         return ResponseEntity.ok(new PersonDto(person));
     }
 

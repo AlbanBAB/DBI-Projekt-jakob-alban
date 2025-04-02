@@ -1,5 +1,8 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
+import com.example.ciuban_babatinca_pos.commands.VertragCommands.VertragCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.VertragCommands.VertragUpdateAutoCommand;
+import com.example.ciuban_babatinca_pos.commands.VertragCommands.VertragUpdateKaeuferCommand;
 import com.example.ciuban_babatinca_pos.domain.Vertrag;
 import com.example.ciuban_babatinca_pos.dtos.VertragDto;
 import com.example.ciuban_babatinca_pos.service.VertragService;
@@ -37,22 +40,23 @@ public class VertragRestController {
     @PostMapping
     public ResponseEntity<VertragDto> createVertrag(@RequestBody VertragDto vertragDto) {
         Vertrag vertrag = vertragService.createVertrag(
-                vertragDto.auto().id(),
+                new VertragCreateCommand(                vertragDto.auto().id(),
                 vertragDto.kaeufer().id(),
                 vertragDto.verkaeufer().id()
+                )
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(new VertragDto(vertrag));
     }
 
     @PutMapping("/{vertragId}/kaeufer")
-    public ResponseEntity<VertragDto> updateVertragKaeufer(@PathVariable Long vertragId, @RequestBody Long kaeuferId) {
-        Vertrag vertrag = vertragService.updateVertragkauefer(vertragId, kaeuferId);
+    public ResponseEntity<VertragDto> updateVertragKaeufer(@RequestBody VertragUpdateKaeuferCommand command) {
+        Vertrag vertrag = vertragService.updateVertragKaeufer(command);
         return ResponseEntity.ok(new VertragDto(vertrag));
     }
 
     @PutMapping("/{vertragId}/auto")
-    public ResponseEntity<VertragDto> updateVertragAuto(@PathVariable Long vertragId, @RequestBody Long autoId) {
-        Vertrag vertrag = vertragService.updateVertragAuto(vertragId, autoId);
+    public ResponseEntity<VertragDto> updateVertragAuto(@RequestBody VertragUpdateAutoCommand command) {
+        Vertrag vertrag = vertragService.updateVertragAuto(command);
         return ResponseEntity.ok(new VertragDto(vertrag));
     }
 
