@@ -3,9 +3,11 @@ package com.example.ciuban_babatinca_pos.service;
 import com.example.ciuban_babatinca_pos.commands.MitarbeiterCommands.MitarbeiterCreateCommand;
 import com.example.ciuban_babatinca_pos.commands.MitarbeiterCommands.MitarbeiterUpdateEmailCommand;
 import com.example.ciuban_babatinca_pos.commands.MitarbeiterCommands.MitarbeiterUpdateTelCommand;
-import com.example.ciuban_babatinca_pos.domain.*;
+import com.example.ciuban_babatinca_pos.domain.Mitarbeiter;
+import com.example.ciuban_babatinca_pos.domain.Person;
 import com.example.ciuban_babatinca_pos.persistence.MitarbeiterRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 @Service
@@ -24,18 +25,16 @@ public class MitarbeiterService {
 
     @Transactional
     public Mitarbeiter createMitarbeiter(String apiKey, MitarbeiterCreateCommand command) {
-        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
-            throw new SecurityException("Ungültiger API-Key!");
-        }
-
-        Mitarbeiter mitarbeiter = new Mitarbeiter();
-        mitarbeiter.setVorname(command.vorname());
-        mitarbeiter.setNachname(command.nachname());
-        mitarbeiter.setTelefonnummer(command.tel());
-        mitarbeiter.setEmail(command.email());
-        mitarbeiter.setMitarbeiterTyp(command.typ());
+        validateApiKey(apiKey);
 
         try {
+            Mitarbeiter mitarbeiter = new Mitarbeiter();
+            mitarbeiter.setVorname(command.vorname());
+            mitarbeiter.setNachname(command.nachname());
+            mitarbeiter.setTelefonnummer(command.tel());
+            mitarbeiter.setEmail(command.email());
+            mitarbeiter.setMitarbeiterTyp(command.typ());
+
             return mitarbeiterRepository.save(mitarbeiter);
         } catch (Exception e) {
             throw new ServiceException("Fehler beim Speichern des Mitarbeiters", e);
@@ -46,53 +45,44 @@ public class MitarbeiterService {
         return mitarbeiterRepository.findAll();
     }
 
-    public Optional<Mitarbeiter> getMitarbeiter(Long mitarbeiterId) {
-        return mitarbeiterRepository.findById(new Person.PersonId(mitarbeiterId));
+    public Mitarbeiter getMitarbeiter(Long mitarbeiterId) {
+        return mitarbeiterRepository.findById(new Person.PersonId(mitarbeiterId))
+                .orElseThrow(() -> new EntityNotFoundException("Mitarbeiter mit ID " + mitarbeiterId + " nicht gefunden"));
     }
 
     @Transactional
     public Mitarbeiter updateMitarbeiterEmail(String apiKey, MitarbeiterUpdateEmailCommand command) {
-        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
-            throw new SecurityException("Ungültiger API-Key!");
-        }
+        validateApiKey(apiKey);
 
-        Optional<Mitarbeiter> optionalMitarbeiter = getMitarbeiter(command.mitarbeiterId());
-        if (optionalMitarbeiter.isPresent()) {
-            Mitarbeiter mitarbeiter = optionalMitarbeiter.get();
-            mitarbeiter.setEmail(command.email());
-            return mitarbeiterRepository.save(mitarbeiter);
-        } else {
-            throw new ServiceException("Mitarbeiter nicht gefunden");
-        }
+        Mitarbeiter mitarbeiter = getMitarbeiter(command.mitarbeiterId());
+        mitarbeiter.setEmail(command.email());
+        return mitarbeiterRepository.save(mitarbeiter);
     }
 
     @Transactional
     public Mitarbeiter updateMitarbeiterTel(String apiKey, MitarbeiterUpdateTelCommand command) {
-        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
-            throw new SecurityException("Ungültiger API-Key!");
-        }
+        validateApiKey(apiKey);
 
-        Optional<Mitarbeiter> optionalMitarbeiter = getMitarbeiter(command.mitarbeiterId());
-        if (optionalMitarbeiter.isPresent()) {
-            Mitarbeiter mitarbeiter = optionalMitarbeiter.get();
-            mitarbeiter.setTelefonnummer(command.tel());
-            return mitarbeiterRepository.save(mitarbeiter);
-        } else {
-            throw new ServiceException("Mitarbeiter nicht gefunden");
-        }
+        Mitarbeiter mitarbeiter = getMitarbeiter(command.mitarbeiterId());
+        mitarbeiter.setTelefonnummer(command.tel());
+        return mitarbeiterRepository.save(mitarbeiter);
     }
 
     @Transactional
     public void deleteMitarbeiter(String apiKey, long id) {
+        validateApiKey(apiKey);
+
+        Mitarbeiter mitarbeiter = getMitarbeiter(id);
+        try {
+            mitarbeiterRepository.delete(mitarbeiter);
+        } catch (Exception e) {
+            throw new ServiceException("Fehler beim Löschen des Mitarbeiters", e);
+        }
+    }
+
+    private void validateApiKey(String apiKey) {
         if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
             throw new SecurityException("Ungültiger API-Key!");
-        }
-
-        Optional<Mitarbeiter> mitarbeiter = mitarbeiterRepository.findById(new Person.PersonId(id));
-        if (mitarbeiter.isPresent()) {
-            mitarbeiterRepository.delete(mitarbeiter.get());
-        } else {
-            throw new ServiceException("Mitarbeiter nicht gefunden");
         }
     }
 }

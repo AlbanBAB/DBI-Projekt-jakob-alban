@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -187,16 +188,14 @@ class AutoServiceTest {
 
         var result = autoService.getAuto(1L);
 
-        assertThat(result).isPresent();
-        assertThat(result.get()).isEqualTo(auto);
+        assertThat(result).isNotNull();
+        assertThat(result).isEqualTo(auto);
     }
 
     @Test
-    void getAuto_should_return_empty_when_not_found() {
+    void getAuto_should_throw_EntityNotFoundException_when_auto_not_found() {
         when(autoRepository.findById(any())).thenReturn(Optional.empty());
 
-        var result = autoService.getAuto(1L);
-
-        assertThat(result).isEmpty();
+        assertThrows(EntityNotFoundException.class, () -> autoService.getAuto(1L));
     }
 }

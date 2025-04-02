@@ -29,25 +29,23 @@ public class VertragService {
 
     @Transactional
     public Vertrag createVertrag(String apiKey, VertragCreateCommand command) {
-        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
-            throw new SecurityException("Ungültiger API-Key!");
-        }
-
-        Vertrag vertrag = new Vertrag();
-
-        Auto auto = autoRepository.findById(new Auto.AutoId(command.autoId()))
-                .orElseThrow(() -> new EntityNotFoundException("Auto not found"));
-        vertrag.setAuto(auto);
-
-        Kaeufer kaeufer = kaeuferRepository.findById(new Person.PersonId(command.kaeuferId()))
-                .orElseThrow(() -> new EntityNotFoundException("Kaeufer not found"));
-        vertrag.setKaeufer(kaeufer);
-
-        Mitarbeiter mitarbeiter = mitarbeiterRepository.findById(new Person.PersonId(command.mitarbeiterId()))
-                .orElseThrow(() -> new EntityNotFoundException("Mitarbeiter not found"));
-        vertrag.setVerkaeufer(mitarbeiter);
+        validateApiKey(apiKey);
 
         try {
+            Auto auto = autoRepository.findById(new Auto.AutoId(command.autoId()))
+                    .orElseThrow(() -> new EntityNotFoundException("Auto not found"));
+
+            Kaeufer kaeufer = kaeuferRepository.findById(new Person.PersonId(command.kaeuferId()))
+                    .orElseThrow(() -> new EntityNotFoundException("Kaeufer not found"));
+
+            Mitarbeiter mitarbeiter = mitarbeiterRepository.findById(new Person.PersonId(command.mitarbeiterId()))
+                    .orElseThrow(() -> new EntityNotFoundException("Mitarbeiter not found"));
+
+            Vertrag vertrag = new Vertrag();
+            vertrag.setAuto(auto);
+            vertrag.setKaeufer(kaeufer);
+            vertrag.setVerkaeufer(mitarbeiter);
+
             return vertragRepository.save(vertrag);
         } catch (Exception e) {
             throw new ServiceException("Fehler beim Speichern des Vertrages", e);
@@ -64,51 +62,45 @@ public class VertragService {
 
     @Transactional
     public Vertrag updateVertragAuto(String apiKey, VertragUpdateAutoCommand command) {
-        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
-            throw new SecurityException("Ungültiger API-Key!");
-        }
+        validateApiKey(apiKey);
 
-        Optional<Vertrag> opvertrag = vertragRepository.findById(new Vertrag.VertragId(command.vertragId()));
-        if (opvertrag.isPresent()) {
-            Vertrag vertrag = opvertrag.get();
-            Auto auto = autoRepository.findById(new Auto.AutoId(command.autoId()))
-                    .orElseThrow(() -> new EntityNotFoundException("Auto not found"));
-            vertrag.setAuto(auto);
-            return vertragRepository.save(vertrag);
-        } else {
-            throw new ServiceException("Vertrag nicht gefunden");
-        }
+        Vertrag vertrag = getVertrag(command.vertragId())
+                .orElseThrow(() -> new ServiceException("Vertrag nicht gefunden"));
+
+        Auto auto = autoRepository.findById(new Auto.AutoId(command.autoId()))
+                .orElseThrow(() -> new EntityNotFoundException("Auto not found"));
+
+        vertrag.setAuto(auto);
+        return vertragRepository.save(vertrag);
     }
 
     @Transactional
     public Vertrag updateVertragKaeufer(String apiKey, VertragUpdateKaeuferCommand command) {
-        if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
-            throw new SecurityException("Ungültiger API-Key!");
-        }
+        validateApiKey(apiKey);
 
-        Optional<Vertrag> opvertrag = vertragRepository.findById(new Vertrag.VertragId(command.vertragId()));
-        if (opvertrag.isPresent()) {
-            Vertrag vertrag = opvertrag.get();
-            Kaeufer kaeufer = kaeuferRepository.findById(new Person.PersonId(command.KaeuferId()))
-                    .orElseThrow(() -> new EntityNotFoundException("Kaeufer not found"));
-            vertrag.setKaeufer(kaeufer);
-            return vertragRepository.save(vertrag);
-        } else {
-            throw new ServiceException("Vertrag nicht gefunden");
-        }
+        Vertrag vertrag = getVertrag(command.vertragId())
+                .orElseThrow(() -> new ServiceException("Vertrag nicht gefunden"));
+
+        Kaeufer kaeufer = kaeuferRepository.findById(new Person.PersonId(command.KaeuferId()))
+                .orElseThrow(() -> new EntityNotFoundException("Kaeufer not found"));
+
+        vertrag.setKaeufer(kaeufer);
+        return vertragRepository.save(vertrag);
     }
 
     @Transactional
     public void deleteVertrag(String apiKey, Long vertragId) {
+        validateApiKey(apiKey);
+
+        Vertrag vertrag = getVertrag(vertragId)
+                .orElseThrow(() -> new ServiceException("Vertrag nicht gefunden"));
+
+        vertragRepository.delete(vertrag);
+    }
+
+    private void validateApiKey(String apiKey) {
         if (apiKeyService.validateApiKey(apiKey).isEmpty()) {
             throw new SecurityException("Ungültiger API-Key!");
-        }
-
-        Optional<Vertrag> opvertrag = vertragRepository.findById(new Vertrag.VertragId(vertragId));
-        if (opvertrag.isPresent()) {
-            vertragRepository.delete(opvertrag.get());
-        } else {
-            throw new ServiceException("Vertrag nicht gefunden");
         }
     }
 }
