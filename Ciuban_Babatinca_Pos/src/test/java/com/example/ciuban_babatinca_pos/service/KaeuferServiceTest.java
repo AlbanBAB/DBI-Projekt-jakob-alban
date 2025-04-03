@@ -97,7 +97,7 @@ class KaeuferServiceTest {
         when(kaeuferRepository.save(any(Kaeufer.class))).thenReturn(kaeufer);
 
         var result = kaeuferService.updateKaeuferEmail(apiKey, command);
-        assertThat(result.getEmail()).isEqualTo(command.email());
+        assertThat(result.getEmail()).isEqualTo(new Email(command.email()));
     }
 
     @Test
@@ -122,7 +122,7 @@ class KaeuferServiceTest {
         when(kaeuferRepository.save(any(Kaeufer.class))).thenReturn(kaeufer);
 
         var result = kaeuferService.updateKaeuferTel(apiKey, command);
-        assertThat(result.getTelefonnummer()).isEqualTo(command.tel());
+        assertThat(result.getTelefonnummer()).isEqualTo(new Telefonnummer(command.tel()));
     }
 
     @Test
