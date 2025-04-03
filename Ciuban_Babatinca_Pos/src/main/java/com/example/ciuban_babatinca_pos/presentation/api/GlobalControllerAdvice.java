@@ -1,4 +1,5 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -41,6 +42,11 @@ public class GlobalControllerAdvice {
     }
 
 
+    @ExceptionHandler(EntityNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ResponseEntity<String> handleEntityNotFoundException(EntityNotFoundException ex) {
+        return new ResponseEntity<>("Entity nicht gefunden: " + ex.getMessage(), HttpStatus.NOT_FOUND);
+    }
 
 
 

@@ -35,8 +35,8 @@ class KaeuferServiceTest {
     @Test
     void can_create_kaeufer() {
         String apiKey = "validApiKey";
-        var command = new KaeuferCreateCommand("Alban", "Babatinca", new Telefonnummer("+430123456789"), new Email("alban@gmail.com"), new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
-        var kaeufer = new Kaeufer(command.vorname(), command.nachname(), command.tel(), command.email(), command.adresse());
+        var command = new KaeuferCreateCommand("Alban", "Babatinca", "+430123456789", "alban@gmail.com", new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
+        var kaeufer = new Kaeufer(command.vorname(), command.nachname(), new Telefonnummer(command.tel()), new Email(command.email()), command.adresse());
 
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.save(any(Kaeufer.class))).thenReturn(kaeufer);
@@ -49,7 +49,7 @@ class KaeuferServiceTest {
     @Test
     void createKaeufer_should_throw_SecurityException_when_invalid_api_key() {
         String apiKey = "invalidApiKey";
-        var command = new KaeuferCreateCommand("Alban", "Babatinca", new Telefonnummer("+430123456789"), new Email("alban@gmail.com"), new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
+        var command = new KaeuferCreateCommand("Alban", "Babatinca","+430123456789","alban@gmail.com", new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
 
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.empty());
 
@@ -59,7 +59,7 @@ class KaeuferServiceTest {
     @Test
     void createKaeufer_should_throw_ServiceException_when_save_fails() {
         String apiKey = "validApiKey";
-        var command = new KaeuferCreateCommand("Alban", "Babatinca", new Telefonnummer("+430123456789"), new Email("alban@gmail.com"), new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
+        var command = new KaeuferCreateCommand("Alban", "Babatinca","+430123456789", "alban@gmail.com", new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
 
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.save(any(Kaeufer.class))).thenThrow(new RuntimeException("Fehler beim Speichern"));
@@ -90,7 +90,7 @@ class KaeuferServiceTest {
     void can_update_kaeufer_email() {
         String apiKey = "validApiKey";
         var kaeufer = new Kaeufer();
-        var command = new KaeuferUpdateEmailCommand(1L, new Email("neueemail@gmail.com"));
+        var command = new KaeuferUpdateEmailCommand(1L,"neueemail@gmail.com");
 
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.of(kaeufer));
@@ -103,7 +103,7 @@ class KaeuferServiceTest {
     @Test
     void updateKaeuferEmail_should_throw_EntityNotFoundException_when_not_found() {
         String apiKey = "validApiKey";
-        var command = new KaeuferUpdateEmailCommand(1L, new Email("neueemail@gmail.com"));
+        var command = new KaeuferUpdateEmailCommand(1L,"neueemail@gmail.com");
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.empty());
 
@@ -115,7 +115,7 @@ class KaeuferServiceTest {
     void can_update_kaeufer_tel() {
         String apiKey = "validApiKey";
         var kaeufer = new Kaeufer();
-        var command = new KaeuferUpdateTelCommand(1L, new Telefonnummer("+430987654321"));
+        var command = new KaeuferUpdateTelCommand(1L,"+430987654321");
 
         when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
         when(kaeuferRepository.findById(any())).thenReturn(Optional.of(kaeufer));

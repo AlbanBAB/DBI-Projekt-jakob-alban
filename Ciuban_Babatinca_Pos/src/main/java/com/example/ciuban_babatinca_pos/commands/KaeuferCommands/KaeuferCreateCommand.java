@@ -12,9 +12,9 @@ public record KaeuferCreateCommand(
         @NotBlank
         String nachname,
         @NotNull
-        Telefonnummer tel,
+        String tel,
         @NotNull
-        Email email,
+        String email,
         @NotNull
         Adresse adresse
 ) {

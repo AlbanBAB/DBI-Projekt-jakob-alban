@@ -19,6 +19,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,9 +29,15 @@ public class KaeuferRestController {
 
     @GetMapping
     public ResponseEntity<List<KaeuferDto>> getAllKaeufers() {
-        return ResponseEntity.ok(kaeuferService.getAll()
+
+        List<KaeuferDto> kaeufers = kaeuferService.getAll()
                 .stream()
-                .map(KaeuferDto::new).toList());
+                .map(KaeuferDto::new)
+                .collect(Collectors.toList());
+        if(kaeufers.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(kaeufers);
     }
 
 @GetMapping("/{kaeueferId}")
@@ -50,43 +57,35 @@ public class KaeuferRestController {
                 new KaeuferCreateCommand(
                         kaeuferDto.vorname(),
                         kaeuferDto.nachname(),
-                        kaeuferDto.tel(),
-                        kaeuferDto.email(),
+                        kaeuferDto.tel().toString(),
+                        kaeuferDto.email().toString(),
                         kaeuferDto.adresse()
                 )
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(new KaeuferDto(kaeufer));
     }
 
-    @PutMapping("/{kaeuferId}/email")
+    @PutMapping("/{apiKey}/email")
     public ResponseEntity<KaeuferDto> updateKaeuferEmail(@PathVariable String apiKey, @RequestBody KaeuferUpdateEmailCommand command) {
         Kaeufer kaeufer = kaeuferService.updateKaeuferEmail(apiKey,command);
         return ResponseEntity.ok(new KaeuferDto(kaeufer));
     }
 
-    @PutMapping("/{kaeuferId}/telefonnummer")
+    @PutMapping("/{apiKey}/telefonnummer")
     public ResponseEntity<KaeuferDto> updateKaeuferTelefonnummer(@PathVariable String apiKey,@RequestBody KaeuferUpdateTelCommand command) {
         Kaeufer kaeufer = kaeuferService.updateKaeuferTel(apiKey,command);
         return ResponseEntity.ok(new KaeuferDto(kaeufer));
     }
 
-    @PutMapping("/{kaeuferId}/adresse")
+    @PutMapping("/{apiKey}/adresse")
     public ResponseEntity<KaeuferDto> updateKaeuferAdresse(@PathVariable String apiKey,@RequestBody KaeuferUpdateAdresseCommand command) {
         Kaeufer kaeufer = kaeuferService.updateKaeuferAdresse(apiKey,command);
         return ResponseEntity.ok(new KaeuferDto(kaeufer));
     }
 
-    @DeleteMapping("/{kaeuferId}")
+    @DeleteMapping("/{apiKey}/{kaeuferId}")
     public ResponseEntity<Void> deleteKaeufer(@PathVariable String apiKey,@PathVariable Long kaeuferId) {
         kaeuferService.deleteKaeufer(apiKey,kaeuferId);
         return ResponseEntity.noContent().build();
-    }
-
-
-    @ExceptionHandler(Throwable.class)
-    public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"Something went wrong");
-        var errorResponse = ErrorResponse.builder(ex, problemDetail).build();
-        return ResponseEntity.internalServerError().body(errorResponse);
     }
 }

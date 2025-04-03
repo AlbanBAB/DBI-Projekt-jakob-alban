@@ -7,6 +7,6 @@ public record KaeuferUpdateTelCommand(
         @NotNull
         Long kaeuferId,
         @NotNull
-        Telefonnummer tel
+        String tel
 ) {
 }

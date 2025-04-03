@@ -15,6 +15,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 import com.example.ciuban_babatinca_pos.dtos.GarageDto;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
@@ -24,9 +25,14 @@ public class GarageRestController {
 
     @GetMapping
     public ResponseEntity<List<GarageDto>> getAllGarages() {
-        return ResponseEntity.ok(garageService.getAll()
+        List<GarageDto> garages = garageService.getAll()
                 .stream()
-                .map(GarageDto::new).toList());
+                .map(GarageDto::new)
+                .collect(Collectors.toList());
+        if (garages.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(garages);
     }
 
 @GetMapping("/{garageId}")
@@ -60,18 +66,10 @@ public class GarageRestController {
 
 
 
-    @DeleteMapping("/{apiKey}")
+    @DeleteMapping("/{apiKey}/{garageId}")
     public ResponseEntity<Void> deleteGarage(@PathVariable String apiKey, @PathVariable Long garageId) {
         garageService.deleteGarage(apiKey,garageId);
         return ResponseEntity.noContent().build();
     }
 
-
-
-    @ExceptionHandler(Throwable.class)
-    public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"Something went wrong");
-        var errorResponse = ErrorResponse.builder(ex, problemDetail).build();
-        return ResponseEntity.internalServerError().body(errorResponse);
-    }
 }

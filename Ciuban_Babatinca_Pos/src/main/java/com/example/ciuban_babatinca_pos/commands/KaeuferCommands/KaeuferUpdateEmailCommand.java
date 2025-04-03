@@ -7,6 +7,6 @@ public record KaeuferUpdateEmailCommand(
         @NotNull
         Long kaeuferId,
         @NotNull
-        Email email
+        String email
 ) {
 }

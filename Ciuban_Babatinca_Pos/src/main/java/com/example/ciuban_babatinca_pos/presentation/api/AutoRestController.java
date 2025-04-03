@@ -6,8 +6,10 @@ import com.example.ciuban_babatinca_pos.commands.AutoCommands.AutoUpdateVorbesit
 import com.example.ciuban_babatinca_pos.domain.Auto;
 import com.example.ciuban_babatinca_pos.dtos.AutoDto;
 import com.example.ciuban_babatinca_pos.service.AutoService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
+import org.hibernate.service.spi.ServiceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -31,9 +33,9 @@ public class AutoRestController {
                 .map(AutoDto::new)
                 .collect(Collectors.toList());
         if (autos.isEmpty()) {
-            return ResponseEntity.noContent().build(); // Gibt 204 No Content zurück
+            return ResponseEntity.noContent().build();
         }
-        return ResponseEntity.ok(autos); // Gibt 200 OK mit der Liste zurück
+        return ResponseEntity.ok(autos);
     }
 
     @GetMapping("/{autoId}")
@@ -74,7 +76,7 @@ public class AutoRestController {
     }
 
 
-    @DeleteMapping("/{apiKey}")
+    @DeleteMapping("/{apiKey}/{autoId}")
     public ResponseEntity<Void> deleteAuto(@PathVariable String apiKey,@PathVariable Long autoId) {
         autoservice.deleteAuto(apiKey,autoId);
         return ResponseEntity.noContent().build();

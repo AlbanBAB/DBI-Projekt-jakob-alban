@@ -1,7 +1,9 @@
 package com.example.ciuban_babatinca_pos.service;
 
 import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.*;
+import com.example.ciuban_babatinca_pos.domain.Email;
 import com.example.ciuban_babatinca_pos.domain.Kaeufer;
+import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import jakarta.persistence.EntityNotFoundException;
@@ -29,8 +31,8 @@ public class KaeuferService {
             Kaeufer kaeufer = new Kaeufer(
                     command.vorname(),
                     command.nachname(),
-                    command.tel(),
-                    command.email(),
+                    new Telefonnummer(command.tel()),
+                    new Email(command.email()),
                     command.adresse()
             );
             return kaeuferRepository.save(kaeufer);
@@ -55,7 +57,7 @@ public class KaeuferService {
         Kaeufer kaeufer = kaeuferRepository.findById(new Kaeufer.PersonId(command.kaeuferId()))
                 .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + command.kaeuferId() + " nicht gefunden"));
 
-        kaeufer.setEmail(command.email());
+        kaeufer.setEmail(new Email(command.email()));
         return kaeuferRepository.save(kaeufer);
     }
 
@@ -66,7 +68,7 @@ public class KaeuferService {
         Kaeufer kaeufer = kaeuferRepository.findById(new Kaeufer.PersonId(command.kaeuferId()))
                 .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + command.kaeuferId() + " nicht gefunden"));
 
-        kaeufer.setTelefonnummer(command.tel());
+        kaeufer.setTelefonnummer(new Telefonnummer(command.tel()));
         return kaeuferRepository.save(kaeufer);
     }
 

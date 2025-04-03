@@ -9,8 +9,8 @@ public record KaeuferDto(
         Long id,
         String vorname,
         String nachname,
-        Telefonnummer tel,
-        Email email,
+        String tel,
+        String email,
         Adresse adresse
 ) {
 
@@ -18,8 +18,8 @@ public record KaeuferDto(
         this(k.getId() != null ? k.getId().id() : null,
                 k.getVorname(),
                 k.getNachname(),
-                k.getTelefonnummer(),
-                k.getEmail(),
+                k.getTelefonnummer().value(),
+                k.getEmail().value(),
                 k.getAdresse()
         );
     }
