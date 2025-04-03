@@ -6,6 +6,7 @@ import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.dtos.PersonDto;
 import com.example.ciuban_babatinca_pos.service.PersonService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -174,6 +175,29 @@ class PersonRestControllerTest {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void delete_Person_returns_404_NotFound_when_auto_does_not_exist() throws Exception {
+        String apiKey = "validApiKey";
+        Long Id = 99L;
 
+        doThrow(new EntityNotFoundException("Person mit ID " + Id + " nicht gefunden"))
+                .when(personService).deletePerson(apiKey, Id);
+
+
+        mockMvc.perform(delete("/persons/" + apiKey + "/" + Id))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void delete_Person_returns_401_Unauthorized_when_apiKey_is_invalid() throws Exception {
+        String invalidApiKey = "invalidApiKey";
+        Long Id = 1L;
+
+        doThrow(new SecurityException("Ungültiger API-Key!"))
+                .when(personService).deletePerson(invalidApiKey, Id);
+
+        mockMvc.perform(delete("/persons/" + invalidApiKey + "/" + Id))
+                .andExpect(status().isUnauthorized());
+    }
 
 }

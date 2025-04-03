@@ -67,13 +67,13 @@ public class MitarbeiterRestController {
         return ResponseEntity.ok(new MitarbeiterDto(mitarbeiter));
     }
 
-    @PutMapping("/{ApiKey}/telefonnummer")
+    @PutMapping("/{apiKey}/telefonnummer")
     public ResponseEntity<MitarbeiterDto> updateMitarbeiterTelefonnummer(@PathVariable String apiKey,@RequestBody MitarbeiterUpdateTelCommand command) {
         Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiterTel(apiKey, command);
         return ResponseEntity.ok(new MitarbeiterDto(mitarbeiter));
     }
 
-    @DeleteMapping("/{mitarbeiterId}")
+    @DeleteMapping("/{apiKey}/{mitarbeiterId}")
     public ResponseEntity<Void> deleteMitarbeiter(@PathVariable String apiKey, @PathVariable Long mitarbeiterId) {
         mitarbeiterService.deleteMitarbeiter(apiKey,mitarbeiterId);
         return ResponseEntity.noContent().build();
