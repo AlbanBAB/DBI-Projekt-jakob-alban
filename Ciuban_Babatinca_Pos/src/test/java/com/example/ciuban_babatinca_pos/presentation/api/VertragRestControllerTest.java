@@ -1,8 +1,12 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
 
+import com.example.ciuban_babatinca_pos.commands.VertragCommands.VertragCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.VertragCommands.VertragUpdateAutoCommand;
 import com.example.ciuban_babatinca_pos.domain.*;
+import com.example.ciuban_babatinca_pos.dtos.VertragDto;
 import com.example.ciuban_babatinca_pos.service.PersonService;
 import com.example.ciuban_babatinca_pos.service.VertragService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -13,11 +17,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -27,12 +33,13 @@ class VertragRestControllerTest {
 
     private @Autowired MockMvc mockMvc;
     private @MockitoBean VertragService vertragService;
+    private ObjectMapper objectMapper;
 
 
     @Test
     void get_all_vertraege_with_data_returns_200_0K() throws Exception {
-        Modell modell = new Modell("VW","POLO",200,5, Karosserie.SUV,Getriebe.AUTOMATIK);
-        Kaeufer kaeufer1 = new Kaeufer("alban","babatinca",new Telefonnummer("+430123456789"),new Email("alban@dsds.at"),new Adresse("Wien","1000","Waltenhofengasse","5"));
+        Modell modell = new Modell("VW", "POLO", 200, 5, Karosserie.SUV, Getriebe.AUTOMATIK);
+        Kaeufer kaeufer1 = new Kaeufer("alban", "babatinca", new Telefonnummer("+430123456789"), new Email("alban@dsds.at"), new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
         var auto = Auto.builder().kennzeichen(new Kennzeichen("W28392"))
                 .garantie(LocalDate.of(1990, 1, 1))
                 .farbe("Rot")
@@ -40,9 +47,9 @@ class VertragRestControllerTest {
                 .modell(modell)
                 .besitzer(kaeufer1).build();
 
-      var  kaeufer= auto.getBesitzer();
-      var  verkaeufer = new Mitarbeiter("alban","babatinca",new Telefonnummer("+430123456789"),new Email("alban@spnegergasse.at"), MitarbeiterTyp.AUFSICHT);
-      var  vertrag = Vertrag.builder()
+        var kaeufer = auto.getBesitzer();
+        var verkaeufer = new Mitarbeiter("alban", "babatinca", new Telefonnummer("+430123456789"), new Email("alban@spnegergasse.at"), MitarbeiterTyp.AUFSICHT);
+        var vertrag = Vertrag.builder()
                 .auto(auto)
                 .kaeufer(kaeufer)
                 .verkaeufer(verkaeufer)
@@ -61,6 +68,108 @@ class VertragRestControllerTest {
                 .andExpect(jsonPath("$[0].kaeufer.tel.value").value("+430123456789"));
 
 
+    }
+
+    @Test
+    void get_all_vertrag_with_no_data_returns_204_NOCONTENT() throws Exception {
+        when(vertragService.getAll()).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/vertrags"))
+                .andExpect(status().isNoContent());
+    }
+
+
+    @Test
+    void create_vertrag_returns_201_Created() throws Exception {
+        Modell modell = new Modell("VW", "POLO", 200, 5, Karosserie.SUV, Getriebe.AUTOMATIK);
+        Kaeufer kaeufer1 = new Kaeufer("alban", "babatinca", new Telefonnummer("+430123456789"), new Email("alban@dsds.at"), new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
+        var auto = Auto.builder().kennzeichen(new Kennzeichen("W28392"))
+                .garantie(LocalDate.of(1990, 1, 1))
+                .farbe("Rot")
+                .vorbesitzer(2)
+                .modell(modell)
+                .besitzer(kaeufer1).build();
+
+        var kaeufer = auto.getBesitzer();
+        var verkaeufer = new Mitarbeiter("alban", "babatinca", new Telefonnummer("+430123456789"), new Email("alban@spnegergasse.at"), MitarbeiterTyp.AUFSICHT);
+        var vertrag = Vertrag.builder()
+                .auto(auto)
+                .kaeufer(kaeufer)
+                .verkaeufer(verkaeufer)
+                .build();
+        var vertragDto = new VertragDto(vertrag);
+
+        when(vertragService.createVertrag(anyString(), any(VertragCreateCommand.class))).thenReturn(vertrag);
+
+        mockMvc.perform(post("/vertrags")
+                        .header("apiKey", "validApiKey")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new ObjectMapper().writeValueAsString(vertragDto)))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.auto.kennzeichen").value("W28392"))
+                .andExpect(jsonPath("$.auto.farbe").value("Rot"))
+                .andExpect(jsonPath("$.auto.vorbesitzer").value(2))
+                .andExpect(jsonPath("$.auto.modell.marke").value(modell.marke()))
+                .andExpect(jsonPath("$.auto.modell.marke").value(modell.marke()))
+                .andExpect(jsonPath("$.kaeufer.vorname").value("alban"))
+                .andExpect(jsonPath("$.kaeufer.nachname").value("babatinca"))
+                .andExpect(jsonPath("$.kaeufer.tel.value").value("+430123456789"));
+    }
+
+    @Test
+    void update_vertrag_farbe_returns_200_OK() throws Exception {
+        var apiKey = "validApiKey";
+        var id = 1L;
+        Modell modell = new Modell("VW", "POLO", 200, 5, Karosserie.SUV, Getriebe.AUTOMATIK);
+        Kaeufer kaeufer1 = new Kaeufer("alban", "babatinca", new Telefonnummer("+430123456789"), new Email("alban@dsds.at"), new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
+        var auto = Auto.builder().kennzeichen(new Kennzeichen("W28392"))
+                .garantie(LocalDate.of(1990, 1, 1))
+                .farbe("Rot")
+                .vorbesitzer(2)
+                .modell(modell)
+                .besitzer(kaeufer1).build();
+        auto.setAutoId(new Auto.AutoId(id));
+
+        var kaeufer = auto.getBesitzer();
+        var verkaeufer = new Mitarbeiter("alban", "babatinca", new Telefonnummer("+430123456789"), new Email("alban@spnegergasse.at"), MitarbeiterTyp.AUFSICHT);
+        var vertrag = Vertrag.builder()
+                .auto(auto)
+                .kaeufer(kaeufer)
+                .verkaeufer(verkaeufer)
+                .build();
+        vertrag.setId(new Vertrag.VertragId(id));
+        var command = new VertragUpdateAutoCommand(id, 1L);
+
+
+
+        when(vertragService.updateVertragAuto(eq(apiKey), any(VertragUpdateAutoCommand.class)))
+                .thenAnswer(invocation -> {
+                    VertragUpdateAutoCommand cmd = invocation.getArgument(1);
+                    vertrag.setAuto(auto);
+                    return vertrag;
+                });
+        vertragService.updateVertragAuto(apiKey, command);
+
+        mockMvc.perform(put("/vertrags/" + apiKey + "/auto")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new ObjectMapper().writeValueAsString(command)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.auto.kennzeichen").value("W28392"));
+    }
+
+    @Test
+    void deleteVertrag_returns_204_NoContent_when_successful() throws Exception {
+        String apiKey = "validApiKey";
+        Long Id = 1L;
+
+        doNothing().when(vertragService).deleteVertrag(apiKey, Id);
+
+        mockMvc.perform(delete("/vertrags/"+apiKey+"/"+Id ))
+                .andExpect(status().isNoContent());
+
+        verify(vertragService, times(1)).deleteVertrag(apiKey, Id);
     }
 
 }

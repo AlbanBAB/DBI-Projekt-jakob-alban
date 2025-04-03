@@ -3,13 +3,15 @@ package com.example.ciuban_babatinca_pos.dtos;
 import com.example.ciuban_babatinca_pos.domain.Email;
 import com.example.ciuban_babatinca_pos.domain.Person;
 import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.time.LocalDate;
 
 public record PersonDto(
         String vorname,
         String nachname,
-        LocalDate geb,
+        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+        String geb,
         Telefonnummer tel,
         Email email
 ) {
@@ -17,7 +19,7 @@ public record PersonDto(
         this(
                 p.getVorname(),
                 p.getNachname(),
-                p.getGeburtsdatum(),
+                p.getGeburtsdatum().toString(),
                 p.getTelefonnummer(),
                 p.getEmail()
         );

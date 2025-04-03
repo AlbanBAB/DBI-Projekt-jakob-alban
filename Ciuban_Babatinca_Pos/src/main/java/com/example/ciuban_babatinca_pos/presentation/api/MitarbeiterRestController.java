@@ -7,6 +7,7 @@ import com.example.ciuban_babatinca_pos.domain.Email;
 import com.example.ciuban_babatinca_pos.domain.Mitarbeiter;
 import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
 import com.example.ciuban_babatinca_pos.dtos.MitarbeiterDto;
+import com.example.ciuban_babatinca_pos.dtos.PersonDto;
 import com.example.ciuban_babatinca_pos.service.MitarbeiterService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,9 +27,14 @@ public class MitarbeiterRestController {
 
     @GetMapping
     public ResponseEntity<List<MitarbeiterDto>> getAllMitarbeiters() {
-        return ResponseEntity.ok(mitarbeiterService.getAll()
+        List<MitarbeiterDto> mitarbeiter= mitarbeiterService.getAll()
                 .stream()
-                .map(MitarbeiterDto::new).toList());
+                .map(MitarbeiterDto::new)
+                .collect(Collectors.toList());
+        if (mitarbeiter.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(mitarbeiter);
     }
 
 @GetMapping("/{mitarbeiterId}")
@@ -54,13 +61,13 @@ public class MitarbeiterRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new MitarbeiterDto(mitarbeiter));
     }
 
-    @PutMapping("/{mitarbeiterId}/email")
+    @PutMapping("/{apiKey}/email")
     public ResponseEntity<MitarbeiterDto> updateMitarbeiterEmail(@PathVariable String apiKey,@RequestBody MitarbeiterUpdateEmailCommand command) {
         Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiterEmail(apiKey,command);
         return ResponseEntity.ok(new MitarbeiterDto(mitarbeiter));
     }
 
-    @PutMapping("/{mitarbeiterId}/telefonnummer")
+    @PutMapping("/{ApiKey}/telefonnummer")
     public ResponseEntity<MitarbeiterDto> updateMitarbeiterTelefonnummer(@PathVariable String apiKey,@RequestBody MitarbeiterUpdateTelCommand command) {
         Mitarbeiter mitarbeiter = mitarbeiterService.updateMitarbeiterTel(apiKey, command);
         return ResponseEntity.ok(new MitarbeiterDto(mitarbeiter));
@@ -73,10 +80,5 @@ public class MitarbeiterRestController {
     }
 
 
-    @ExceptionHandler(Throwable.class)
-    public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"Something went wrong");
-        var errorResponse = ErrorResponse.builder(ex, problemDetail).build();
-        return ResponseEntity.internalServerError().body(errorResponse);
-    }
+
 }

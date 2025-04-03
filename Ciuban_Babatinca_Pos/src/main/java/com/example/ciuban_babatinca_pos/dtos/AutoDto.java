@@ -1,5 +1,3 @@
-
-
 package com.example.ciuban_babatinca_pos.dtos;
 import com.example.ciuban_babatinca_pos.domain.Auto;
 import com.example.ciuban_babatinca_pos.domain.Kennzeichen;
@@ -10,9 +8,9 @@ import java.time.LocalDate;
 
 public record AutoDto(
         Long id,
-        Kennzeichen kennzeichen,
+        String kennzeichen,
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
-        LocalDate garantie,
+        String garantie,
         String farbe,
         int vorbesitzer,
         Modell modell,
@@ -20,8 +18,8 @@ public record AutoDto(
 ) {
     public AutoDto(Auto a){
         this(   a.getAutoId() != null ? a.getAutoId().id() : null,
-                a.getKennzeichen(),
-                a.getGarantie(),
+                a.getKennzeichen().value(),
+                a.getGarantie().toString(),
                 a.getFarbe(),
                 a.getVorbesitzer(),
                 a.getModell(),

@@ -1,8 +1,11 @@
 package com.example.ciuban_babatinca_pos.presentation.api;
-
+import com.example.ciuban_babatinca_pos.commands.PersonCommands.PersonCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.PersonCommands.PersonUpdateEmailCommand;
+import com.example.ciuban_babatinca_pos.commands.PersonCommands.PersonUpdateTelCommand;
 import com.example.ciuban_babatinca_pos.domain.*;
-import com.example.ciuban_babatinca_pos.service.MitarbeiterService;
+import com.example.ciuban_babatinca_pos.dtos.PersonDto;
 import com.example.ciuban_babatinca_pos.service.PersonService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -13,11 +16,14 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -27,15 +33,16 @@ class PersonRestControllerTest {
 
     private @Autowired MockMvc mockMvc;
     private @MockitoBean PersonService personService;
+    private ObjectMapper objectMapper;
 
     @Test
     void get_all_personen_with_data_returns_200_0K() throws Exception {
         var vorname = "Klaus";
-       var nachname = "Unger";
-      var  geburtsdatum = LocalDate.of(1990, 1, 1);
-      var  telefonnummer = new Telefonnummer("+430123456789");
-      var  email = new Email("klaus@gmail.com");
-      var  person = new Person(vorname, nachname, geburtsdatum, telefonnummer, email);
+        var nachname = "Unger";
+        var geburtsdatum = LocalDate.of(1990, 1, 1);
+        var telefonnummer = new Telefonnummer("+430123456789");
+        var email = new Email("klaus@gmail.com");
+        var person = new Person(vorname, nachname, geburtsdatum, telefonnummer, email);
         when(personService.getAll()).thenReturn(List.of(person));
         mockMvc.perform(get("/persons"))
                 .andExpect(status().isOk())
@@ -45,5 +52,128 @@ class PersonRestControllerTest {
                 .andExpect(jsonPath("$[0].tel.value").value("+430123456789"));
 
     }
+
+    @Test
+    void get_person_by_id_returns_200_OK() throws Exception {
+        var vorname = "Klaus";
+        var nachname = "Unger";
+        var geburtsdatum = LocalDate.of(1990, 1, 1);
+        var telefonnummer = new Telefonnummer("+430123456789");
+        var email = new Email("klaus@gmail.com");
+        var person = new Person(vorname, nachname, geburtsdatum, telefonnummer, email);
+        person.setId(new Person.PersonId(1L));
+
+        when(personService.getPerson(1L)).thenReturn(java.util.Optional.of(person));
+
+        mockMvc.perform(get("/persons/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.vorname").value("Klaus"))
+                .andExpect(jsonPath("$.nachname").value("Unger"))
+                .andExpect(jsonPath("$.tel.value").value("+430123456789"))
+                .andExpect(jsonPath("$.email.value").value("klaus@gmail.com"));
+    }
+
+
+
+    @Test
+    void get_all_personen_with_no_data_returns_204_NOCONTENT() throws Exception {
+        when(personService.getAll()).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/persons"))
+                .andExpect(status().isNoContent());
+    }
+
+
+    @Test
+    void create_person_returns_201_Created() throws Exception {
+        var vorname = "Klaus";
+        var nachname = "Unger";
+        var geburtsdatum = LocalDate.of(1990, 1, 1);
+        var telefonnummer = new Telefonnummer("+430123456789");
+        var email = new Email("klaus@gmail.com");
+        var person = new Person(vorname, nachname, geburtsdatum, telefonnummer, email);
+        when(personService.createPerson(anyString(), any(PersonCreateCommand.class))).thenReturn(person);
+        var personDto = new PersonDto(person);
+        mockMvc.perform(post("/persons")
+                        .header("apiKey", "validApiKey")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new ObjectMapper().writeValueAsString(personDto)))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    void delete_person_returns_204_NoContent_when_successful() throws Exception {
+        String apiKey = "validApiKey";
+        Long Id = 1L;
+
+        doNothing().when(personService).deletePerson(apiKey, Id);
+
+        mockMvc.perform(delete("/persons/" + apiKey + "/" + Id))
+                .andExpect(status().isNoContent());
+
+        verify(personService, times(1)).deletePerson(apiKey, Id);
+    }
+
+
+    @Test
+    void update_person_email_returns_200_OK() throws Exception {
+        var apiKey = "validApiKey";
+        var Id = 1L;
+        var neueEmail = new Email("alban@babatinca.at");
+        var vorname = "Klaus";
+        var nachname = "Unger";
+        var geburtsdatum = LocalDate.of(1990, 1, 1);
+        var telefonnummer = new Telefonnummer("+430123456789");
+        var email = new Email("klaus@gmail.com");
+        var person = new Person(vorname, nachname, geburtsdatum, telefonnummer, email);
+        person.setId(new Person.PersonId(Id));
+        var command = new PersonUpdateEmailCommand(Id, neueEmail);
+        when(personService.updatePersonEmail(eq(apiKey), any(PersonUpdateEmailCommand.class)))
+                .thenAnswer(invocation -> {
+                    PersonUpdateEmailCommand cmd = invocation.getArgument(1);
+                    person.setEmail(cmd.email());
+                    return person;
+                });
+
+        personService.updatePersonEmail(apiKey, command);
+
+        mockMvc.perform(put("/persons/" + apiKey + "/email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new ObjectMapper().writeValueAsString(command)))
+                .andExpect(status().isOk());
+    }
+
+
+    @Test
+    void update_person_telefonnummer_returns_200_OK() throws Exception {
+        var apiKey = "validApiKey";
+        var Id = 1L;
+        var neueTel = new Telefonnummer("+430987654321");
+        var vorname = "Klaus";
+        var nachname = "Unger";
+        var geburtsdatum = LocalDate.of(1990, 1, 1);
+        var telefonnummer = new Telefonnummer("+430123456789");
+        var email = new Email("klaus@gmail.com");
+        var person = new Person(vorname, nachname, geburtsdatum, telefonnummer, email);
+        person.setId(new Person.PersonId(Id));
+        var command = new PersonUpdateTelCommand(Id, neueTel);
+        when(personService.updatePersonTel(eq(apiKey), any(PersonUpdateTelCommand.class)))
+                .thenAnswer(invocation -> {
+                    PersonUpdateTelCommand cmd = invocation.getArgument(1);
+                    person.setTelefonnummer(cmd.tel());
+                    return person;
+                });
+
+        personService.updatePersonTel(apiKey, command);
+
+        mockMvc.perform(put("/persons/" + apiKey + "/telefonnummer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(new ObjectMapper().writeValueAsString(command)))
+                .andExpect(status().isOk());
+    }
+
+
 
 }

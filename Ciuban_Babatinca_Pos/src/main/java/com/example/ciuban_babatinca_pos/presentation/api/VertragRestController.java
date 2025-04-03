@@ -4,6 +4,7 @@ import com.example.ciuban_babatinca_pos.commands.VertragCommands.VertragCreateCo
 import com.example.ciuban_babatinca_pos.commands.VertragCommands.VertragUpdateAutoCommand;
 import com.example.ciuban_babatinca_pos.commands.VertragCommands.VertragUpdateKaeuferCommand;
 import com.example.ciuban_babatinca_pos.domain.Vertrag;
+import com.example.ciuban_babatinca_pos.dtos.AutoDto;
 import com.example.ciuban_babatinca_pos.dtos.VertragDto;
 import com.example.ciuban_babatinca_pos.service.VertragService;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,9 +25,14 @@ public class VertragRestController {
 
     @GetMapping
     public ResponseEntity<List<VertragDto>> getAllVertrags() {
-        return ResponseEntity.ok(vertragService.getAll()
+        List<VertragDto> vertraege= vertragService.getAll()
                 .stream()
-                .map(VertragDto::new).toList());
+                .map(VertragDto::new)
+                .collect(Collectors.toList());
+        if (vertraege.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(vertraege);
     }
 
 @GetMapping("/{vertragId}")
@@ -34,6 +41,7 @@ public class VertragRestController {
                 .map(VertragDto::new)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+
 
     }
 
@@ -50,28 +58,23 @@ public class VertragRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new VertragDto(vertrag));
     }
 
-    @PutMapping("/{vertragId}/kaeufer")
+    @PutMapping("/{apiKey}/kaeufer")
     public ResponseEntity<VertragDto> updateVertragKaeufer(@PathVariable String apiKey,@RequestBody VertragUpdateKaeuferCommand command) {
         Vertrag vertrag = vertragService.updateVertragKaeufer(apiKey,command);
         return ResponseEntity.ok(new VertragDto(vertrag));
     }
 
-    @PutMapping("/{vertragId}/auto")
+    @PutMapping("/{apiKey}/auto")
     public ResponseEntity<VertragDto> updateVertragAuto(@RequestHeader("apiKey") String apiKey,@RequestBody VertragUpdateAutoCommand command) {
         Vertrag vertrag = vertragService.updateVertragAuto(apiKey,command);
         return ResponseEntity.ok(new VertragDto(vertrag));
     }
 
-    @DeleteMapping("/{vertragId}")
+    @DeleteMapping("/{apiKey}/{vertragId}")
     public ResponseEntity<Void> deleteVertrag(@PathVariable String apiKey,@PathVariable Long vertragId) {
         vertragService.deleteVertrag(apiKey,vertragId);
         return ResponseEntity.noContent().build();
     }
 
-@ExceptionHandler(Throwable.class)
-    public ResponseEntity<ErrorResponse> handleAllExceptions(Throwable ex) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"Something went wrong");
-        var errorResponse = ErrorResponse.builder(ex, problemDetail).build();
-        return ResponseEntity.internalServerError().body(errorResponse);
-    }
+
 }
