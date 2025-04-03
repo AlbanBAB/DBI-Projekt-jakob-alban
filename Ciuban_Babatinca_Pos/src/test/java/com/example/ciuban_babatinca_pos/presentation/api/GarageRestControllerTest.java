@@ -40,6 +40,32 @@ class GarageRestControllerTest {
 
 
     @Test
+    void get_garage_by_id_returns_200_OK() throws Exception {
+        var bezeichnung = "Bezeichnung";
+        var plaetze = 1;
+        var adresse = new Adresse("Wien", "1000", "Waltenhofengasse", "5");
+        var aufsicht = new Mitarbeiter("alban", "babatinca", new Telefonnummer("+430123456789"), new Email("alban@spnegergasse.at"), MitarbeiterTyp.AUFSICHT);
+        aufsicht.setId(new Person.PersonId(99L));
+        var garage = Garage.builder()
+                .bezeichnung(bezeichnung)
+                .plaetze(plaetze)
+                .adresse(adresse)
+                .aufsicht(aufsicht)
+                .build();
+        garage.setId(new Garage.GarageID(1L));
+
+        when(garageService.getGarage(1L)).thenReturn(java.util.Optional.of(garage));
+        mockMvc.perform(get("/garages/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.bezeichnung").value("Bezeichnung"))
+                .andExpect(jsonPath("$.plaetze").value(1))
+                .andExpect(jsonPath("$.adresse.plz").value("1000"))
+                .andExpect(jsonPath("$.adresse.strasse").value("Waltenhofengasse"))
+                .andExpect(jsonPath("$.aufsicht.vorname").value("alban"));
+    }
+
+    @Test
     void get_all_garagen_with_data_returns_200_0K() throws Exception {
         var bezeichnung = "Bezeichnung";
         var plaetze = 1;

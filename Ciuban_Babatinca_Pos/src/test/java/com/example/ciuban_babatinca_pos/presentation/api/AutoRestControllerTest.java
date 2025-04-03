@@ -45,7 +45,29 @@ class AutoRestControllerTest {
     private ObjectMapper objectMapper;
 
 
+    @Test
+    void get_auto_by_id_returns_200_OK() throws Exception {
+        var kennzeichen = new Kennzeichen("W123455");
+        var garantie = LocalDate.of(1990, 1, 1);
+        var farbe = "Rot";
+        var vorbesitzer = 1;
+        var modell = new Modell("VW", "Polo", 150, 5, Karosserie.SUV, Getriebe.AUTOMATIK);
+        var kaeufer = new Kaeufer("David", "Ciuban", new Telefonnummer("+430123456789"), new Email("david@gmail.at"), new Adresse("Wien", "1100", "spengergasse", "5"));
+        kaeufer.setId(new Person.PersonId(99L));
+        var auto = Auto.builder().kennzeichen(kennzeichen).garantie(garantie).farbe(farbe).vorbesitzer(vorbesitzer).modell(modell).besitzer(kaeufer).build();
+        auto.setAutoId(new Auto.AutoId(1L));
 
+        when(autoService.getAuto(1L)).thenReturn(java.util.Optional.of(auto));
+
+        mockMvc.perform(get("/autos/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.kennzeichen").value(auto.getKennzeichen().value()))
+                .andExpect(jsonPath("$.garantie").value(auto.getGarantie().toString()))
+                .andExpect(jsonPath("$.farbe").value(auto.getFarbe()))
+                .andExpect(jsonPath("$.vorbesitzer").value(auto.getVorbesitzer()))
+                .andExpect(jsonPath("$.modell.marke").value(auto.getModell().marke()));
+    }
 
     @Test
     void get_all_autos_with_data_returns_200_0K() throws Exception {

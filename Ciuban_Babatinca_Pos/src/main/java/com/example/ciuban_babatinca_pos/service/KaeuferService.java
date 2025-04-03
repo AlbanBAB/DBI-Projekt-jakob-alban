@@ -1,9 +1,7 @@
 package com.example.ciuban_babatinca_pos.service;
 
 import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.*;
-import com.example.ciuban_babatinca_pos.domain.Email;
-import com.example.ciuban_babatinca_pos.domain.Kaeufer;
-import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
+import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import jakarta.persistence.EntityNotFoundException;
@@ -46,8 +44,8 @@ public class KaeuferService {
     }
 
     public Optional<Kaeufer> getKaeufer(Long kaeuferId) {
-        return Optional.ofNullable(kaeuferRepository.findById(new Kaeufer.PersonId(kaeuferId))
-                .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + kaeuferId + " nicht gefunden")));
+        return Optional.ofNullable(kaeuferRepository.findById(new Person.PersonId(kaeuferId))
+                .orElseThrow(() -> new EntityNotFoundException("Kaeufer mit ID " + kaeuferId + " nicht gefunden")));
     }
 
     @Transactional

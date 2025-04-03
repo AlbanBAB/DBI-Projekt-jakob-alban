@@ -43,7 +43,32 @@ class KaeuferRestControllerTest {
     private @MockitoBean KaeuferService kaeuferService;
 
     @Test
-    void get_all_autos_with_data_returns_200_0K() throws Exception {
+    void get_kaeufer_by_id_returns_200_OK() throws Exception {
+        var vorname = "Alban";
+        var nachname = "Babatinca";
+        var kaeufer = new Kaeufer();
+        var telefonnummer = new Telefonnummer("+430123456789");
+        var email = new Email("alban@gmail.com");
+        var  adresse = new Adresse("Wien","1000","Waltenhofengasse","5");
+        kaeufer = new Kaeufer(vorname, nachname,telefonnummer,email,adresse);
+        kaeufer.setId(new Person.PersonId(1L));
+
+        when(kaeuferService.getKaeufer(1L)).thenReturn(java.util.Optional.of(kaeufer));
+
+        mockMvc.perform(get("/kaeufer/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.vorname").value("Alban"))
+                .andExpect(jsonPath("$.nachname").value("Babatinca"))
+                .andExpect(jsonPath("$.tel").value("+430123456789"))
+                .andExpect(jsonPath("$.email").value("alban@gmail.com"))
+                .andExpect(jsonPath("$.adresse.plz").value("1000"))
+                .andExpect(jsonPath("$.adresse.strasse").value("Waltenhofengasse"))
+                .andExpect(jsonPath("$.adresse.hausnr").value("5"));
+    }
+
+    @Test
+    void get_all_kaeufer_with_data_returns_200_0K() throws Exception {
         var vorname = "Alban";
         var nachname = "Babatinca";
         var kaeufer = new Kaeufer();

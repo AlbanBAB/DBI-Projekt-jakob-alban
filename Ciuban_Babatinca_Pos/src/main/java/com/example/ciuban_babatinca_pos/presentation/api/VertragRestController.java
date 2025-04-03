@@ -65,7 +65,7 @@ public class VertragRestController {
     }
 
     @PutMapping("/{apiKey}/auto")
-    public ResponseEntity<VertragDto> updateVertragAuto(@RequestHeader("apiKey") String apiKey,@RequestBody VertragUpdateAutoCommand command) {
+    public ResponseEntity<VertragDto> updateVertragAuto(@PathVariable String apiKey,@RequestBody VertragUpdateAutoCommand command) {
         Vertrag vertrag = vertragService.updateVertragAuto(apiKey,command);
         return ResponseEntity.ok(new VertragDto(vertrag));
     }

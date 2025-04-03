@@ -40,7 +40,7 @@ public class KaeuferRestController {
         return ResponseEntity.ok(kaeufers);
     }
 
-@GetMapping("/{kaeueferId}")
+    @GetMapping("/{kaeuferId}")
     public ResponseEntity<KaeuferDto> getKaeufer(@PathVariable Long kaeuferId) {
         return kaeuferService.getKaeufer(kaeuferId)
                 .map(KaeuferDto::new)
