@@ -1,12 +1,14 @@
+// File: src/main/java/com/example/ciuban_babatinca_pos/presentation/www/KaeuferController.java
 package com.example.ciuban_babatinca_pos.presentation.www;
 
 import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferCreateCommand;
+import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferUpdateAdresseCommand;
 import com.example.ciuban_babatinca_pos.domain.Adresse;
 import com.example.ciuban_babatinca_pos.presentation.www.forms.CreateKaeuferForm;
+import com.example.ciuban_babatinca_pos.presentation.www.forms.UpdateKaeuferForm;
 import com.example.ciuban_babatinca_pos.service.KaeuferService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,24 +21,23 @@ public class KaeuferController implements RedirectForwardSupport {
 
     private final KaeuferService kaeuferService;
 
-    @Value("${api.key}")
-    private String apiKey;
-
-    public static final String BASE_URL = "/kaeufer";
-    public static final String ROUTE_INDEX = "";
-    public static final String ROUTE_SHOW = "/{id}";
-    public static final String ROUTE_NEW = "/new";
+    public static final String BASE_URL     = "/kaeufer";
+    public static final String ROUTE_INDEX  = "";
+    public static final String ROUTE_SHOW   = "/{id}";
+    public static final String ROUTE_NEW    = "/new";
     public static final String ROUTE_CREATE = ROUTE_NEW;
+    public static final String ROUTE_EDIT   = "/{id}/edit";
+    public static final String ROUTE_UPDATE = "/{id}";
     public static final String ROUTE_DELETE = "/delete/{id}";
 
     @GetMapping(ROUTE_INDEX)
     public String index(Model model) {
-        var kaeufer = kaeuferService.getAll();
-        if (kaeufer.size() == 1) {
-            model.addAttribute("kaeufer", kaeufer.get(0));
+        var kaeuferList = kaeuferService.getAll();
+        if (kaeuferList.size() == 1) {
+            model.addAttribute("kaeufer", kaeuferList.get(0));
             return "kaeufer/show";
         } else {
-            model.addAttribute("kaeufer", kaeufer);
+            model.addAttribute("kaeuferList", kaeuferList);
             return "kaeufer/index";
         }
     }
@@ -58,28 +59,87 @@ public class KaeuferController implements RedirectForwardSupport {
     }
 
     @PostMapping(ROUTE_CREATE)
-    public String handleCreateForm(@Valid @ModelAttribute("newKaeufer") CreateKaeuferForm form,
-                                   BindingResult result,
-                                   Model model) {
+    public String handleCreateForm(
+            @Valid @ModelAttribute("newKaeufer") CreateKaeuferForm form,
+            BindingResult result,
+            Model model,
+            @RequestHeader("X-API-KEY") String apiKey
+    ) {
         if (result.hasErrors()) {
             return "kaeufer/create";
         }
 
-        KaeuferCreateCommand command = new KaeuferCreateCommand(
+        Adresse adresse = new Adresse(
+                form.getStrasse(),
+                form.getHausnummer(),
+                form.getPlz(),
+                form.getOrt()
+        );
+        KaeuferCreateCommand createCmd = new KaeuferCreateCommand(
                 form.getVorname(),
                 form.getNachname(),
                 form.getTelefonnummer(),
                 form.getEmail(),
-                new Adresse(form.getStrasse(), form.getHausnummer(), form.getPlz(), form.getOrt())
+                adresse
         );
-
-        kaeuferService.createKaeufer(apiKey, command);
+        kaeuferService.createKaeufer(apiKey, createCmd);
 
         return "redirect:" + BASE_URL;
     }
 
-    @GetMapping(ROUTE_DELETE)
-    public String deleteAuto(@PathVariable Long id) {
+    @GetMapping(ROUTE_EDIT)
+    public String showEditForm(
+            @PathVariable Long id,
+            Model model
+    ) {
+        return kaeuferService.getKaeufer(id)
+                .map(k -> {
+                    UpdateKaeuferForm form = new UpdateKaeuferForm();
+                    // Achtung: k.getId().id() liefert den echten Long
+                    form.setId(k.getId().id());
+                    form.setStrasse(k.getAdresse().strasse());
+                    form.setHausnummer(k.getAdresse().hausnr());
+                    form.setPlz(k.getAdresse().plz());
+                    form.setOrt(k.getAdresse().ort());
+
+                    model.addAttribute("editKaeufer", form);
+                    return "kaeufer/edit";
+                })
+                .orElse("redirect:" + BASE_URL);
+    }
+
+    @PostMapping(ROUTE_UPDATE)
+    public String handleUpdateForm(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("editKaeufer") UpdateKaeuferForm form,
+            BindingResult result,
+            Model model,
+            @RequestHeader("X-API-KEY") String apiKey
+    ) {
+        if (result.hasErrors()) {
+            return "kaeufer/edit";
+        }
+
+        Adresse adresse = new Adresse(
+                form.getStrasse(),
+                form.getHausnummer(),
+                form.getPlz(),
+                form.getOrt()
+        );
+        KaeuferUpdateAdresseCommand updateCmd = new KaeuferUpdateAdresseCommand(
+                form.getId(),
+                adresse
+        );
+        kaeuferService.updateKaeuferAdresse(apiKey, updateCmd);
+
+        return "redirect:" + BASE_URL + "/" + form.getId();
+    }
+
+    @DeleteMapping(ROUTE_DELETE)
+    public String deleteKaeufer(
+            @PathVariable Long id,
+            @RequestHeader("X-API-KEY") String apiKey
+    ) {
         kaeuferService.deleteKaeufer(apiKey, id);
         return "redirect:" + BASE_URL;
     }
