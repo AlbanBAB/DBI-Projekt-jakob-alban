@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -179,6 +180,24 @@ class MitarbeiterServiceTest {
         when(mitarbeiterRepository.findById(any())).thenReturn(Optional.empty());
 
         assertThrows(EntityNotFoundException.class, () -> mitarbeiterService.deleteMitarbeiter(apiKey, 1L));
+    }
+
+    @Test
+    void can_get_all_mitarbeiter() {
+        when(mitarbeiterRepository.findAll()).thenReturn(List.of(new Mitarbeiter(), new Mitarbeiter()));
+
+        var result = mitarbeiterService.getAll();
+        assertThat(result).hasSize(2);
+    }
+
+
+    @Test
+    void can_get_mitarbeiter_by_id() {
+        var mitarbeiter = new Mitarbeiter();
+        when(mitarbeiterRepository.findById(any())).thenReturn(Optional.of(mitarbeiter));
+
+        var result = mitarbeiterService.getMitarbeiter(1L);
+        assertThat(result).isPresent();
     }
 
 }
