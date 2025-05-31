@@ -14,9 +14,12 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
           crossorigin="anonymous"/>
+
+    <!-- Falls du ein eigenes CSS hast -->
+    <link rel="stylesheet" th:href="@{/css/custom.css}"/>
 </head>
 <body>
-<!-- Header einbinden -->
+<!-- Header‐Fragment einbinden -->
 <div th:replace="fragments/header :: header"></div>
 
 <!-- Hauptinhalt -->
@@ -24,7 +27,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>Autos</h1>
         <a th:href="@{/autos/new}" class="btn btn-primary">
-            <i class="bi bi-plus-lg mr-1"></i> Neues Auto
+            <i class="bi bi-plus-lg mr-1"></i> Neues Auto erstellen
         </a>
     </div>
 
@@ -39,7 +42,6 @@
         </tr>
         </thead>
         <tbody>
-        <!-- Fälle: Ein einziges Auto -> Weiterleitung auf Show, sonst Liste -->
         <tr th:each="auto : ${autos}">
             <td th:text="${auto.id}">1</td>
             <td th:text="${auto.kennzeichen.value()}">AB-1234</td>
@@ -53,7 +55,6 @@
                     <i class="bi bi-pencil-fill"></i>
                 </a>
                 <form th:action="@{|/autos/delete/${auto.id}|}" method="post" style="display:inline-block;">
-                    <!-- HiddenHttpMethodFilter nimmt DELETE entgegen -->
                     <input type="hidden" name="_method" value="delete"/>
                     <button type="submit" class="btn btn-sm btn-danger"
                             onclick="return confirm('Auto wirklich löschen?');">
@@ -62,8 +63,6 @@
                 </form>
             </td>
         </tr>
-
-        <!-- Wenn keine Autos vorhanden sind -->
         <tr th:if="${#lists.isEmpty(autos)}">
             <td colspan="5" class="text-center">Keine Autos vorhanden.</td>
         </tr>
@@ -71,10 +70,10 @@
     </table>
 </div>
 
-<!-- Footer einbinden -->
+<!-- Footer‐Fragment einbinden -->
 <div th:replace="fragments/footer :: footer"></div>
 
-<!-- Bootstrap 4 JS + Dependencies (ohne integrity-Attribute) -->
+<!-- Bootstrap 4 JS + Dependencies -->
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" crossorigin="anonymous"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" crossorigin="anonymous"></script>

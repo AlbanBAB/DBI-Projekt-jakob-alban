@@ -1,4 +1,3 @@
-// File: src/main/java/com/example/ciuban_babatinca_pos/presentation/www/MitarbeiterController.java
 package com.example.ciuban_babatinca_pos.presentation.www;
 
 import com.example.ciuban_babatinca_pos.commands.MitarbeiterCommands.MitarbeiterCreateCommand;
@@ -11,6 +10,7 @@ import com.example.ciuban_babatinca_pos.presentation.www.forms.UpdateMitarbeiter
 import com.example.ciuban_babatinca_pos.service.MitarbeiterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -32,7 +32,11 @@ public class MitarbeiterController implements RedirectForwardSupport {
     public static final String ROUTE_UPDATE  = "/{id}";
     public static final String ROUTE_DELETE  = "/delete/{id}";
 
-    @GetMapping(ROUTE_INDEX)
+    /**
+     * LISTE aller Mitarbeiter (HTML)
+     * GET /mitarbeiter
+     */
+    @GetMapping(value = ROUTE_INDEX, produces = MediaType.TEXT_HTML_VALUE)
     public String index(Model model) {
         var mitarbeiterList = mitarbeiterService.getAll();
         if (mitarbeiterList.size() == 1) {
@@ -44,7 +48,11 @@ public class MitarbeiterController implements RedirectForwardSupport {
         }
     }
 
-    @GetMapping(ROUTE_SHOW)
+    /**
+     * DETAIL-Ansicht eines Mitarbeiters (HTML)
+     * GET /mitarbeiter/{id}
+     */
+    @GetMapping(value = ROUTE_SHOW, produces = MediaType.TEXT_HTML_VALUE)
     public String show(@PathVariable Long id, Model model) {
         return mitarbeiterService.getMitarbeiter(id)
                 .map(m -> {
@@ -54,13 +62,23 @@ public class MitarbeiterController implements RedirectForwardSupport {
                 .orElse("mitarbeiter/index");
     }
 
-    @GetMapping(ROUTE_NEW)
+    /**
+     * Formular-Anzeige: Neuer Mitarbeiter erstellen (HTML)
+     * GET /mitarbeiter/new
+     */
+    @GetMapping(value = ROUTE_NEW, produces = MediaType.TEXT_HTML_VALUE)
     public String showCreateForm(Model model) {
         model.addAttribute("newMitarbeiter", new CreateMitarbeiterForm());
         return "mitarbeiter/create";
     }
 
-    @PostMapping(ROUTE_CREATE)
+    /**
+     * Formular-Verarbeitung: Neuer Mitarbeiter speichern (HTML-Redirect)
+     * POST /mitarbeiter/new
+     */
+    @PostMapping(value = ROUTE_CREATE,
+            consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE,
+            produces = MediaType.TEXT_HTML_VALUE)
     public String handleCreateForm(
             @Valid @ModelAttribute("newMitarbeiter") CreateMitarbeiterForm form,
             BindingResult result,
@@ -83,7 +101,11 @@ public class MitarbeiterController implements RedirectForwardSupport {
         return "redirect:" + BASE_URL;
     }
 
-    @GetMapping(ROUTE_EDIT)
+    /**
+     * Formular-Anzeige: Mitarbeiter bearbeiten (HTML)
+     * GET /mitarbeiter/{id}/edit
+     */
+    @GetMapping(value = ROUTE_EDIT, produces = MediaType.TEXT_HTML_VALUE)
     public String showEditForm(
             @PathVariable Long id,
             Model model
@@ -101,7 +123,13 @@ public class MitarbeiterController implements RedirectForwardSupport {
                 .orElse("redirect:" + BASE_URL);
     }
 
-    @PostMapping(ROUTE_UPDATE)
+    /**
+     * Formular-Verarbeitung: Mitarbeiter aktualisieren (HTML-Redirect)
+     * POST /mitarbeiter/{id}
+     */
+    @PostMapping(value = ROUTE_UPDATE,
+            consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE,
+            produces = MediaType.TEXT_HTML_VALUE)
     public String handleUpdateForm(
             @PathVariable Long id,
             @Valid @ModelAttribute("editMitarbeiter") UpdateMitarbeiterForm form,
@@ -130,7 +158,11 @@ public class MitarbeiterController implements RedirectForwardSupport {
         return "redirect:" + BASE_URL + "/" + form.getId();
     }
 
-    @DeleteMapping(ROUTE_DELETE)
+    /**
+     * Mitarbeiter löschen (HTML-Redirect)
+     * DELETE /mitarbeiter/{id}
+     */
+    @DeleteMapping(value = ROUTE_DELETE, produces = MediaType.TEXT_HTML_VALUE)
     public String deleteMitarbeiter(
             @PathVariable Long id,
             @RequestHeader("X-API-KEY") String apiKey

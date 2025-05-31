@@ -1,81 +1,49 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <!-- Header‐Fragment: Nur <head> + <header>‐Inhalte -->
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
-
-    <!-- Bootstrap 4 CSS (ohne integrity) -->
-    <link rel="stylesheet"
-          href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
-          crossorigin="anonymous"/>
-
-    <!-- Bootstrap Icons (ohne integrity) -->
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
-          crossorigin="anonymous"/>
-
-    <!-- Custom Styles für Farbverlauf, Schrift etc. -->
-    <style>
-        .navbar-custom {
-            background: linear-gradient(90deg, #1E3C72 0%, #2A5298 100%);
-        }
-        .navbar-custom .navbar-brand,
-        .navbar-custom .nav-link {
-            color: #ffffff !important;
-        }
-        .navbar-custom .nav-link:hover {
-            color: #FFD700 !important;
-            text-decoration: underline;
-        }
-        .navbar-custom .navbar-toggler-icon {
-            filter: invert(1);
-        }
-    </style>
+    <!-- (Optional) Hier könnten globale <meta>‐ oder CSS‐Einbindungen stehen -->
+    <!-- In der Regel reichen die CSS‐Links direkt in den einzelnen Templates -->
 </head>
-
 <body>
-<header>
+<header th:fragment="header">
     <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
         <div class="container">
             <!-- Brand/Logo -->
-            <a class="navbar-brand d-flex align-items-center" href="home.html">
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
                 <i class="bi bi-speedometer2 mr-2" style="font-size: 1.5rem;"></i>
-                <span style="font-weight: 600; font-size: 1.25rem;">POS‐Verwaltung</span>
+                <span style="font-weight:600; font-size:1.25rem;">POS-Verwaltung</span>
             </a>
-
             <!-- Hamburger für mobile -->
             <button class="navbar-toggler" type="button" data-toggle="collapse"
                     data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-
-            <!-- Nav‐Links -->
+            <!-- Navigationslinks -->
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav ml-auto align-items-lg-center">
                     <li class="nav-item mx-2">
-                        <a class="nav-link d-flex align-items-center" href="../autos/index.html">
+                        <a class="nav-link d-flex align-items-center" th:href="@{/autos}">
                             <i class="bi bi-car-front-fill mr-1"></i> Autos
                         </a>
                     </li>
                     <li class="nav-item mx-2">
-                        <a class="nav-link d-flex align-items-center" href="../garagen/index.html">
+                        <a class="nav-link d-flex align-items-center" th:href="@{/garagen}">
                             <i class="bi bi-building-fill mr-1"></i> Garagen
                         </a>
                     </li>
                     <li class="nav-item mx-2">
-                        <a class="nav-link d-flex align-items-center" href="../kaeufer/index.html">
+                        <a class="nav-link d-flex align-items-center" th:href="@{/kaeufer}">
                             <i class="bi bi-people-fill mr-1"></i> Käufer
                         </a>
                     </li>
                     <li class="nav-item mx-2">
-                        <a class="nav-link d-flex align-items-center" href="../mitarbeiter/index.html">
+                        <a class="nav-link d-flex align-items-center" th:href="@{/mitarbeiter}">
                             <i class="bi bi-person-badge-fill mr-1"></i> Mitarbeiter
                         </a>
                     </li>
                     <li class="nav-item mx-2">
-                        <a class="nav-link d-flex align-items-center" href="../vertraege/index.html">
+                        <a class="nav-link d-flex align-items-center" th:href="@{/vertraege}">
                             <i class="bi bi-file-text-fill mr-1"></i> Verträge
                         </a>
                     </li>

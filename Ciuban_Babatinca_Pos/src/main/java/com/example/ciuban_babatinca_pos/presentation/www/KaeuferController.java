@@ -1,4 +1,3 @@
-// File: src/main/java/com/example/ciuban_babatinca_pos/presentation/www/KaeuferController.java
 package com.example.ciuban_babatinca_pos.presentation.www;
 
 import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferCreateCommand;
@@ -9,6 +8,7 @@ import com.example.ciuban_babatinca_pos.presentation.www.forms.UpdateKaeuferForm
 import com.example.ciuban_babatinca_pos.service.KaeuferService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -30,7 +30,11 @@ public class KaeuferController implements RedirectForwardSupport {
     public static final String ROUTE_UPDATE = "/{id}";
     public static final String ROUTE_DELETE = "/delete/{id}";
 
-    @GetMapping(ROUTE_INDEX)
+    /**
+     * LISTE aller Käufer (HTML)
+     * GET /kaeufer
+     */
+    @GetMapping(value = ROUTE_INDEX, produces = MediaType.TEXT_HTML_VALUE)
     public String index(Model model) {
         var kaeuferList = kaeuferService.getAll();
         if (kaeuferList.size() == 1) {
@@ -42,7 +46,11 @@ public class KaeuferController implements RedirectForwardSupport {
         }
     }
 
-    @GetMapping(ROUTE_SHOW)
+    /**
+     * DETAIL-Ansicht eines Käufers (HTML)
+     * GET /kaeufer/{id}
+     */
+    @GetMapping(value = ROUTE_SHOW, produces = MediaType.TEXT_HTML_VALUE)
     public String show(@PathVariable Long id, Model model) {
         return kaeuferService.getKaeufer(id)
                 .map(k -> {
@@ -52,13 +60,23 @@ public class KaeuferController implements RedirectForwardSupport {
                 .orElse("kaeufer/index");
     }
 
-    @GetMapping(ROUTE_NEW)
+    /**
+     * Formular-Anzeige: Neuer Käufer erstellen (HTML)
+     * GET /kaeufer/new
+     */
+    @GetMapping(value = ROUTE_NEW, produces = MediaType.TEXT_HTML_VALUE)
     public String showCreateForm(Model model) {
         model.addAttribute("newKaeufer", new CreateKaeuferForm());
         return "kaeufer/create";
     }
 
-    @PostMapping(ROUTE_CREATE)
+    /**
+     * Formular-Verarbeitung: Neuer Käufer speichern (HTML-Redirect)
+     * POST /kaeufer/new
+     */
+    @PostMapping(value = ROUTE_CREATE,
+            consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE,
+            produces = MediaType.TEXT_HTML_VALUE)
     public String handleCreateForm(
             @Valid @ModelAttribute("newKaeufer") CreateKaeuferForm form,
             BindingResult result,
@@ -87,7 +105,11 @@ public class KaeuferController implements RedirectForwardSupport {
         return "redirect:" + BASE_URL;
     }
 
-    @GetMapping(ROUTE_EDIT)
+    /**
+     * Formular-Anzeige: Käufer bearbeiten (HTML)
+     * GET /kaeufer/{id}/edit
+     */
+    @GetMapping(value = ROUTE_EDIT, produces = MediaType.TEXT_HTML_VALUE)
     public String showEditForm(
             @PathVariable Long id,
             Model model
@@ -95,7 +117,7 @@ public class KaeuferController implements RedirectForwardSupport {
         return kaeuferService.getKaeufer(id)
                 .map(k -> {
                     UpdateKaeuferForm form = new UpdateKaeuferForm();
-                    // Achtung: k.getId().id() liefert den echten Long
+                    // k.getId().id() liefert den echten Long-Wert
                     form.setId(k.getId().id());
                     form.setStrasse(k.getAdresse().strasse());
                     form.setHausnummer(k.getAdresse().hausnr());
@@ -108,7 +130,13 @@ public class KaeuferController implements RedirectForwardSupport {
                 .orElse("redirect:" + BASE_URL);
     }
 
-    @PostMapping(ROUTE_UPDATE)
+    /**
+     * Formular-Verarbeitung: Käufer aktualisieren (HTML-Redirect)
+     * POST /kaeufer/{id}
+     */
+    @PostMapping(value = ROUTE_UPDATE,
+            consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE,
+            produces = MediaType.TEXT_HTML_VALUE)
     public String handleUpdateForm(
             @PathVariable Long id,
             @Valid @ModelAttribute("editKaeufer") UpdateKaeuferForm form,
@@ -126,7 +154,7 @@ public class KaeuferController implements RedirectForwardSupport {
                 form.getPlz(),
                 form.getOrt()
         );
-        KaeuferUpdateAdresseCommand updateCmd = new KaeuferUpdateAdresseCommand(
+        var updateCmd = new KaeuferUpdateAdresseCommand(
                 form.getId(),
                 adresse
         );
@@ -135,7 +163,11 @@ public class KaeuferController implements RedirectForwardSupport {
         return "redirect:" + BASE_URL + "/" + form.getId();
     }
 
-    @DeleteMapping(ROUTE_DELETE)
+    /**
+     * Käufer löschen (HTML-Redirect)
+     * DELETE /kaeufer/{id}
+     */
+    @DeleteMapping(value = ROUTE_DELETE, produces = MediaType.TEXT_HTML_VALUE)
     public String deleteKaeufer(
             @PathVariable Long id,
             @RequestHeader("X-API-KEY") String apiKey

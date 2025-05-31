@@ -1,4 +1,3 @@
-// File: src/main/java/com/example/ciuban_babatinca_pos/presentation/www/VertragController.java
 package com.example.ciuban_babatinca_pos.presentation.www;
 
 import com.example.ciuban_babatinca_pos.commands.VertragCommands.VertragCreateCommand;
@@ -12,6 +11,7 @@ import com.example.ciuban_babatinca_pos.service.MitarbeiterService;
 import com.example.ciuban_babatinca_pos.service.VertragService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -36,7 +36,11 @@ public class VertragController implements RedirectForwardSupport {
     public static final String ROUTE_UPDATE  = "/{id}";
     public static final String ROUTE_DELETE  = "/delete/{id}";
 
-    @GetMapping(ROUTE_INDEX)
+    /**
+     * LISTE aller Verträge (HTML)
+     * GET /vertraege
+     */
+    @GetMapping(value = ROUTE_INDEX, produces = MediaType.TEXT_HTML_VALUE)
     public String index(Model model) {
         var vertragList = vertragService.getAll();
         if (vertragList.size() == 1) {
@@ -48,7 +52,11 @@ public class VertragController implements RedirectForwardSupport {
         }
     }
 
-    @GetMapping(ROUTE_SHOW)
+    /**
+     * DETAIL-Ansicht eines Vertrags (HTML)
+     * GET /vertraege/{id}
+     */
+    @GetMapping(value = ROUTE_SHOW, produces = MediaType.TEXT_HTML_VALUE)
     public String show(@PathVariable Long id, Model model) {
         return vertragService.getVertrag(id)
                 .map(v -> {
@@ -58,7 +66,11 @@ public class VertragController implements RedirectForwardSupport {
                 .orElse("vertraege/index");
     }
 
-    @GetMapping(ROUTE_NEW)
+    /**
+     * Formular-Anzeige: Neuer Vertrag erstellen (HTML)
+     * GET /vertraege/new
+     */
+    @GetMapping(value = ROUTE_NEW, produces = MediaType.TEXT_HTML_VALUE)
     public String showCreateForm(Model model) {
         model.addAttribute("newVertrag", new CreateVertragForm());
         model.addAttribute("autos", autoService.getAll());
@@ -67,7 +79,13 @@ public class VertragController implements RedirectForwardSupport {
         return "vertraege/create";
     }
 
-    @PostMapping(ROUTE_CREATE)
+    /**
+     * Formular-Verarbeitung: Neuer Vertrag speichern (HTML-Redirect)
+     * POST /vertraege/new
+     */
+    @PostMapping(value = ROUTE_CREATE,
+            consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE,
+            produces = MediaType.TEXT_HTML_VALUE)
     public String handleCreateForm(
             @Valid @ModelAttribute("newVertrag") CreateVertragForm form,
             BindingResult result,
@@ -91,7 +109,11 @@ public class VertragController implements RedirectForwardSupport {
         return "redirect:" + BASE_URL;
     }
 
-    @GetMapping(ROUTE_EDIT)
+    /**
+     * Formular-Anzeige: Vertrag bearbeiten (HTML)
+     * GET /vertraege/{id}/edit
+     */
+    @GetMapping(value = ROUTE_EDIT, produces = MediaType.TEXT_HTML_VALUE)
     public String showEditForm(
             @PathVariable Long id,
             Model model
@@ -112,7 +134,13 @@ public class VertragController implements RedirectForwardSupport {
                 .orElse("redirect:" + BASE_URL);
     }
 
-    @PostMapping(ROUTE_UPDATE)
+    /**
+     * Formular-Verarbeitung: Vertrag aktualisieren (HTML-Redirect)
+     * POST /vertraege/{id}
+     */
+    @PostMapping(value = ROUTE_UPDATE,
+            consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE,
+            produces = MediaType.TEXT_HTML_VALUE)
     public String handleUpdateForm(
             @PathVariable Long id,
             @Valid @ModelAttribute("editVertrag") UpdateVertragForm form,
@@ -134,7 +162,7 @@ public class VertragController implements RedirectForwardSupport {
         );
         vertragService.updateVertragAuto(apiKey, autoCmd);
 
-        // Update Kaeufer
+        // Update Käufer
         var kaeuferCmd = new VertragUpdateKaeuferCommand(
                 form.getId(),
                 form.getKaeuferId()
@@ -144,7 +172,11 @@ public class VertragController implements RedirectForwardSupport {
         return "redirect:" + BASE_URL + "/" + form.getId();
     }
 
-    @DeleteMapping(ROUTE_DELETE)
+    /**
+     * Vertrag löschen (HTML-Redirect)
+     * DELETE /vertraege/{id}
+     */
+    @DeleteMapping(value = ROUTE_DELETE, produces = MediaType.TEXT_HTML_VALUE)
     public String deleteVertrag(
             @PathVariable Long id,
             @RequestHeader("X-API-KEY") String apiKey
