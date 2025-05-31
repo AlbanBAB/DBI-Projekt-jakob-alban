@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+    <title>Auto anzeigen – Verwaltung</title>
+
+    <!-- Bootstrap 4 CSS (ohne integrity-Attribute) -->
+    <link rel="stylesheet"
+          href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+          crossorigin="anonymous"/>
+
+    <!-- Bootstrap Icons (ohne integrity-Attribute) -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
+          crossorigin="anonymous"/>
+</head>
+<body>
+<!-- Header einbinden -->
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container mt-4">
+    <h1>Auto anzeigen</h1>
+
+    <div class="card mt-3">
+        <div class="card-header">Details für Auto</div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">ID</dt>
+                <dd class="col-sm-9" th:text="${auto.id}">1</dd>
+
+                <dt class="col-sm-3">Kennzeichen</dt>
+                <dd class="col-sm-9" th:text="${auto.kennzeichen.value()}">AB-1234</dd>
+
+                <dt class="col-sm-3">Farbe</dt>
+                <dd class="col-sm-9" th:text="${auto.farbe}">Blau</dd>
+
+                <dt class="col-sm-3">Vorbesitzer</dt>
+                <dd class="col-sm-9" th:text="${auto.vorbesitzer}">2</dd>
+
+                <dt class="col-sm-3">Marke</dt>
+                <dd class="col-sm-9" th:text="${auto.modell.marke}">Volkswagen</dd>
+
+                <dt class="col-sm-3">Modell</dt>
+                <dd class="col-sm-9" th:text="${auto.modell.modell}">Golf</dd>
+
+                <dt class="col-sm-3">Leistung (PS)</dt>
+                <dd class="col-sm-9" th:text="${auto.modell.leistung}">150</dd>
+
+                <dt class="col-sm-3">Sitze</dt>
+                <dd class="col-sm-9" th:text="${auto.modell.sitze}">5</dd>
+
+                <dt class="col-sm-3">Karosserie</dt>
+                <dd class="col-sm-9" th:text="${auto.modell.karosserie}">Limousine</dd>
+
+                <dt class="col-sm-3">Getriebe</dt>
+                <dd class="col-sm-9" th:text="${auto.modell.getriebe}">Automatik</dd>
+
+                <dt class="col-sm-3">Besitzer (Käufer)</dt>
+                <dd class="col-sm-9"
+                    th:text="${auto.besitzer != null
+                                  ? auto.besitzer.vorname + ' ' + auto.besitzer.nachname
+                                  : '–'}">
+                    Max Mustermann
+                </dd>
+            </dl>
+        </div>
+        <div class="card-footer">
+            <a th:href="@{/autos}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Zurück
+            </a>
+            <a th:href="@{|/autos/${auto.id}/edit|}" class="btn btn-warning">
+                <i class="bi bi-pencil-fill"></i> Bearbeiten
+            </a>
+            <form th:action="@{|/autos/delete/${auto.id}|}" method="post" style="display:inline-block;">
+                <input type="hidden" name="_method" value="delete"/>
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Auto wirklich löschen?');">
+                    <i class="bi bi-trash-fill"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Footer einbinden -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- Bootstrap 4 JS + Dependencies (ohne integrity-Attribute) -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" crossorigin="anonymous"></script>
+</body>
+</html>

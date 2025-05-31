@@ -8,6 +8,7 @@ import com.example.ciuban_babatinca_pos.domain.Modell;
 import com.example.ciuban_babatinca_pos.presentation.www.forms.CreateAutoForm;
 import com.example.ciuban_babatinca_pos.presentation.www.forms.UpdateAutoForm;
 import com.example.ciuban_babatinca_pos.service.AutoService;
+import com.example.ciuban_babatinca_pos.service.KaeuferService;
 import com.example.ciuban_babatinca_pos.service.PersonService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class AutoController implements RedirectForwardSupport {
     public static final String ROUTE_EDIT   = "/{id}/edit";
     public static final String ROUTE_UPDATE = "/{id}";
     public static final String ROUTE_DELETE = "/delete/{id}";
+    private final KaeuferService kaeuferService;
 
     @GetMapping(ROUTE_INDEX)
     public String index(Model model) {
@@ -57,8 +59,17 @@ public class AutoController implements RedirectForwardSupport {
 
     @GetMapping(ROUTE_NEW)
     public String showCreateForm(Model model) {
+        // Form‐Backing‐Object
         model.addAttribute("newAuto", new CreateAutoForm());
-        model.addAttribute("existingPersons", personService.getAll());
+
+        // Liste aller Getriebe‐Enum‐Werte ins Model packen
+        model.addAttribute("getriebeList", com.example.ciuban_babatinca_pos.domain.Getriebe.values());
+
+        // Falls du Karosserie auch per Dropdown hättest:
+        model.addAttribute("karosserieList", com.example.ciuban_babatinca_pos.domain.Karosserie.values());
+
+        // Und die vorhandenen Käufer (Personen)
+        model.addAttribute("existingPersons", kaeuferService.getAll());
         return "autos/create";
     }
 

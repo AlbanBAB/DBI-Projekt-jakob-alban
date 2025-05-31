@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+    <title>Autos – Verwaltung</title>
+
+    <!-- Bootstrap 4 CSS (ohne integrity-Attribute) -->
+    <link rel="stylesheet"
+          href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+          crossorigin="anonymous"/>
+
+    <!-- Bootstrap Icons (ohne integrity-Attribute) -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
+          crossorigin="anonymous"/>
+</head>
+<body>
+<!-- Header einbinden -->
+<div th:replace="fragments/header :: header"></div>
+
+<!-- Hauptinhalt -->
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Autos</h1>
+        <a th:href="@{/autos/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg mr-1"></i> Neues Auto
+        </a>
+    </div>
+
+    <table class="table table-striped table-hover">
+        <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Kennzeichen</th>
+            <th>Farbe</th>
+            <th>Vorbesitzer</th>
+            <th>Aktionen</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- Fälle: Ein einziges Auto -> Weiterleitung auf Show, sonst Liste -->
+        <tr th:each="auto : ${autos}">
+            <td th:text="${auto.id}">1</td>
+            <td th:text="${auto.kennzeichen.value()}">AB-1234</td>
+            <td th:text="${auto.farbe}">Blau</td>
+            <td th:text="${auto.vorbesitzer}">2</td>
+            <td>
+                <a th:href="@{|/autos/${auto.id}|}" class="btn btn-sm btn-info">
+                    <i class="bi bi-eye-fill"></i>
+                </a>
+                <a th:href="@{|/autos/${auto.id}/edit|}" class="btn btn-sm btn-warning">
+                    <i class="bi bi-pencil-fill"></i>
+                </a>
+                <form th:action="@{|/autos/delete/${auto.id}|}" method="post" style="display:inline-block;">
+                    <!-- HiddenHttpMethodFilter nimmt DELETE entgegen -->
+                    <input type="hidden" name="_method" value="delete"/>
+                    <button type="submit" class="btn btn-sm btn-danger"
+                            onclick="return confirm('Auto wirklich löschen?');">
+                        <i class="bi bi-trash-fill"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+
+        <!-- Wenn keine Autos vorhanden sind -->
+        <tr th:if="${#lists.isEmpty(autos)}">
+            <td colspan="5" class="text-center">Keine Autos vorhanden.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Footer einbinden -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- Bootstrap 4 JS + Dependencies (ohne integrity-Attribute) -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" crossorigin="anonymous"></script>
+</body>
+</html>
