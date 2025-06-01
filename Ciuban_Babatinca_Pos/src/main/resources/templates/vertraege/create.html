@@ -38,8 +38,8 @@
                 <select th:field="*{autoId}" class="form-control" id="autoId">
                     <option value="" disabled>– Bitte wählen –</option>
                     <option th:each="a : ${autos}"
-                            th:value="${a.id}"
-                            th:text="${a.kennzeichen.value()} + ' (' + a.farbe + ')'}">
+                            th:value="${a.autoId.id()}"
+                            th:text="${a.kennzeichen.value()} + ' (' + a.farbe + ')'">
                     </option>
                 </select>
                 <div th:if="${#fields.hasErrors('autoId')}"

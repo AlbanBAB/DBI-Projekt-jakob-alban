@@ -39,13 +39,8 @@ public class GarageController implements RedirectForwardSupport {
     @GetMapping(value = ROUTE_INDEX, produces = MediaType.TEXT_HTML_VALUE)
     public String index(Model model) {
         var garagen = garageService.getAll();
-        if (garagen.size() == 1) {
-            model.addAttribute("garage", garagen.get(0));
-            return "garagen/show";
-        } else {
-            model.addAttribute("garagen", garagen);
-            return "garagen/index";
-        }
+        model.addAttribute("garagen", garagen);
+        return "garagen/index";
     }
 
     /**
@@ -92,10 +87,10 @@ public class GarageController implements RedirectForwardSupport {
         }
 
         Adresse adresse = new Adresse(
-                form.getStrasse(),
-                form.getHausnummer(),
+                form.getOrt(),
                 form.getPlz(),
-                form.getOrt()
+                form.getStrasse(),
+                form.getHausnummer()
         );
         var createCmd = new GarageCreateCommand(
                 form.getBezeichnung(),

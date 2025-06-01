@@ -38,9 +38,9 @@
             <label for="aufsichtId">Aufsicht (Mitarbeiter)</label>
             <select th:field="*{aufsichtId}" class="form-control" id="aufsichtId">
                 <option th:each="m : ${mitarbeiterList}"
-                        th:value="${m.id}"
+                        th:value="${m.id.id()}"
                         th:text="${m.vorname} + ' ' + ${m.nachname}"
-                        th:selected="${m.id} == ${editGarage.aufsichtId}">
+                        th:selected="${m.id.id()} == ${editGarage.aufsichtId}">
                 </option>
             </select>
         </div>

@@ -30,7 +30,7 @@
         <div class="card-body">
             <dl class="row">
                 <dt class="col-sm-3">ID</dt>
-                <dd class="col-sm-9" th:text="${auto.id}">1</dd>
+                <dd class="col-sm-9" th:text="${auto.autoId.id()}">1</dd>
 
                 <dt class="col-sm-3">Kennzeichen</dt>
                 <dd class="col-sm-9" th:text="${auto.kennzeichen.value()}">AB-1234</dd>
@@ -72,10 +72,10 @@
             <a th:href="@{/autos}" class="btn btn-secondary">
                 <i class="bi bi-arrow-left"></i> Zurück
             </a>
-            <a th:href="@{|/autos/${auto.id}/edit|}" class="btn btn-warning">
+            <a th:href="@{|/autos/${auto.autoId.id()}/edit|}" class="btn btn-warning">
                 <i class="bi bi-pencil-fill"></i> Bearbeiten
             </a>
-            <form th:action="@{|/autos/delete/${auto.id}|}" method="post" style="display:inline-block;">
+            <form th:action="@{|/autos/delete/${auto.autoId.id()}|}" method="post" style="display:inline-block;">
                 <input type="hidden" name="_method" value="delete"/>
                 <button type="submit" class="btn btn-danger"
                         onclick="return confirm('Auto wirklich löschen?');">

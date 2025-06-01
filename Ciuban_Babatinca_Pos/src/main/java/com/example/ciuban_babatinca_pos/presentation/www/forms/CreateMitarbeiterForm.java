@@ -27,10 +27,10 @@ public class CreateMitarbeiterForm {
     private MitarbeiterTyp typ;
 
     public Telefonnummer getTelefonnummer() {
-        return new Telefonnummer(telefonnummer);
+        return telefonnummer == null ? null : new Telefonnummer(telefonnummer);
     }
 
     public Email getEmail() {
-        return new com.example.ciuban_babatinca_pos.domain.Email(email);
+        return email == null ? null : new Email(email);
     }
 }

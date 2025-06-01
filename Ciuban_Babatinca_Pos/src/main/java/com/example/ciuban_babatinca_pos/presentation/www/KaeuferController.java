@@ -88,16 +88,16 @@ public class KaeuferController implements RedirectForwardSupport {
         }
 
         Adresse adresse = new Adresse(
-                form.getStrasse(),
-                form.getHausnummer(),
+                form.getOrt(),
                 form.getPlz(),
-                form.getOrt()
+                form.getStrasse(),
+                form.getHausnummer()
         );
         KaeuferCreateCommand createCmd = new KaeuferCreateCommand(
                 form.getVorname(),
                 form.getNachname(),
-                form.getTelefonnummer(),
-                form.getEmail(),
+                form.createTelefonnummer().value(),
+                form.createEmail().value(),
                 adresse
         );
         kaeuferService.createKaeufer(apiKey, createCmd);
@@ -149,10 +149,10 @@ public class KaeuferController implements RedirectForwardSupport {
         }
 
         Adresse adresse = new Adresse(
-                form.getStrasse(),
-                form.getHausnummer(),
+                form.getOrt(),
                 form.getPlz(),
-                form.getOrt()
+                form.getStrasse(),
+                form.getHausnummer()
         );
         var updateCmd = new KaeuferUpdateAdresseCommand(
                 form.getId(),

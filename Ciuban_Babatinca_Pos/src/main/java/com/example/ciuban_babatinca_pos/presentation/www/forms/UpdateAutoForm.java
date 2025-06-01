@@ -3,6 +3,7 @@ package com.example.ciuban_babatinca_pos.presentation.www.forms;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,5 +17,6 @@ public class UpdateAutoForm {
     private String farbe;
 
     @NotNull
+    @Positive(message = "Vorbesitzer muss positiv sein")
     private Integer vorbesitzer;
 }

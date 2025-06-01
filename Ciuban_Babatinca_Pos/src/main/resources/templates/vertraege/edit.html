@@ -40,9 +40,9 @@
                 <select th:field="*{autoId}" class="form-control" id="autoId">
                     <option value="" disabled>– Bitte wählen –</option>
                     <option th:each="a : ${autos}"
-                            th:value="${a.id}"
+                            th:value="${a.autoId.id()}"
                             th:text="${a.kennzeichen.value()} + ' (' + a.farbe + ')'"
-                            th:selected="${a.id == editVertrag.autoId}">
+                            th:selected="${a.autoId.id() == editVertrag.autoId}">
                     </option>
                 </select>
                 <div th:if="${#fields.hasErrors('autoId')}"

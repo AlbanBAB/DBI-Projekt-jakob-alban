@@ -1,0 +1,44 @@
+/* Custom styles */
+.card-rounded-shadow {
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-custom {
+    background-color: #343a40;
+}
+
+.navbar-custom .nav-link,
+.navbar-custom .navbar-brand {
+    color: #ffffff;
+}
+
+.navbar-custom .nav-link:hover,
+.navbar-custom .navbar-brand:hover {
+    color: #dddddd;
+}
+
+.table td, .table th {
+    vertical-align: middle;
+}
+
+/* Login page specific styles */
+.login-container {
+    margin-top: 5%;
+}
+
+/* Add some padding to the main content */
+.main-content {
+    padding: 2rem 0;
+}
+
+/* Make footer stick to bottom */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.content-wrapper {
+    flex: 1;
+} 

@@ -53,7 +53,7 @@
             <td th:text="${m.nachname}">Becker</td>
             <td th:text="${m.telefonnummer.value()}">0123/987654</td>
             <td th:text="${m.email.value()}">sabine@example.com</td>
-            <td th:text="${m.typ}">VERKÄUFER</td>
+            <td th:text="${m.mitarbeiterTyp}">VERKÄUFER</td>
             <td>
                 <a th:href="@{|/mitarbeiter/${m.id.id()}|}" class="btn btn-sm btn-info">Anzeigen</a>
                 <a th:href="@{|/mitarbeiter/${m.id.id()}/edit|}" class="btn btn-sm btn-warning">Bearbeiten</a>

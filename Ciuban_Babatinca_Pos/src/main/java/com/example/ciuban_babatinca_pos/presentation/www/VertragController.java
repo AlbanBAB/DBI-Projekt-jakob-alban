@@ -46,10 +46,9 @@ public class VertragController implements RedirectForwardSupport {
         if (vertragList.size() == 1) {
             model.addAttribute("vertrag", vertragList.get(0));
             return "vertraege/show";
-        } else {
-            model.addAttribute("vertraege", vertragList);
-            return "vertraege/index";
         }
+        model.addAttribute("vertraege", vertragList);
+        return "vertraege/index";
     }
 
     /**

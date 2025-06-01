@@ -2,6 +2,7 @@
 package com.example.ciuban_babatinca_pos.presentation.www.forms;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,8 +13,10 @@ public class UpdateVertragForm {
     private Long id;
 
     @NotNull
+    @Positive(message = "Auto ID muss positiv sein")
     private Long autoId;
 
     @NotNull
+    @Positive(message = "Käufer ID muss positiv sein")
     private Long kaeuferId;
 }

@@ -68,13 +68,24 @@
                 <label for="typ">Typ</label>
                 <select th:field="*{typ}" class="form-control" id="typ">
                     <option value="" disabled>– Bitte wählen –</option>
-                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).VERKAEUFER}"
-                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).VERKAEUFER}">
+                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).WERKSTATTMECHANIKER}"
+                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).WERKSTATTMECHANIKER}">
                     </option>
                     <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).AUFSICHT}"
                             th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).AUFSICHT}">
                     </option>
-                    <!-- Weitere Typen nach Bedarf -->
+                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).VERKAUEFER}"
+                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).VERKAUEFER}">
+                    </option>
+                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).PUTZKRAFT}"
+                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).PUTZKRAFT}">
+                    </option>
+                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).SERVICE}"
+                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).SERVICE}">
+                    </option>
+                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).MANAGER}"
+                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).MANAGER}">
+                    </option>
                 </select>
                 <div th:if="${#fields.hasErrors('typ')}"
                      th:errors="*{typ}" class="text-danger"></div>
