@@ -1,4 +1,3 @@
-// File: src/main/java/com/example/ciuban_babatinca_pos/presentation/www/AutoController.java
 package com.example.ciuban_babatinca_pos.presentation.www;
 
 import com.example.ciuban_babatinca_pos.commands.AutoCommands.AutoCreateCommand;
@@ -9,9 +8,9 @@ import com.example.ciuban_babatinca_pos.presentation.www.forms.CreateAutoForm;
 import com.example.ciuban_babatinca_pos.presentation.www.forms.UpdateAutoForm;
 import com.example.ciuban_babatinca_pos.service.AutoService;
 import com.example.ciuban_babatinca_pos.service.KaeuferService;
-import com.example.ciuban_babatinca_pos.service.PersonService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -23,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 public class AutoController implements RedirectForwardSupport {
 
     private final AutoService autoService;
-    private final PersonService personService;
+    private final KaeuferService kaeuferService;
 
     public static final String BASE_URL     = "/autos";
     public static final String ROUTE_INDEX  = "";
@@ -33,9 +32,12 @@ public class AutoController implements RedirectForwardSupport {
     public static final String ROUTE_EDIT   = "/{id}/edit";
     public static final String ROUTE_UPDATE = "/{id}";
     public static final String ROUTE_DELETE = "/delete/{id}";
-    private final KaeuferService kaeuferService;
 
-    @GetMapping(ROUTE_INDEX)
+    /**
+     * LISTE aller Autos (als HTML-Seite), wenn der Client text/html erwartet.
+     * JSON-Clients (Accept: application/json) werden an den AutoRestController weitergeleitet.
+     */
+    @GetMapping(value = ROUTE_INDEX, produces = MediaType.TEXT_HTML_VALUE)
     public String index(Model model) {
         var autos = autoService.getAll();
         if (autos.size() == 1) {
@@ -47,33 +49,35 @@ public class AutoController implements RedirectForwardSupport {
         }
     }
 
-    @GetMapping(ROUTE_SHOW)
+    /**
+     * DETAIL-Ansicht eines einzelnen Autos (HTML).
+     */
+    @GetMapping(value = ROUTE_SHOW, produces = MediaType.TEXT_HTML_VALUE)
     public String show(@PathVariable Long id, Model model) {
         return autoService.getAuto(id)
                 .map(auto -> {
                     model.addAttribute("auto", auto);
                     return "autos/show";
                 })
-                .orElse("autos/index");
+                .orElse("redirect:" + BASE_URL);
     }
 
-    @GetMapping(ROUTE_NEW)
+    /**
+     * Formular-Anzeige: „Neues Auto erstellen“ (HTML).
+     */
+    @GetMapping(value = ROUTE_NEW, produces = MediaType.TEXT_HTML_VALUE)
     public String showCreateForm(Model model) {
-        // Form‐Backing‐Object
         model.addAttribute("newAuto", new CreateAutoForm());
-
-        // Liste aller Getriebe‐Enum‐Werte ins Model packen
         model.addAttribute("getriebeList", com.example.ciuban_babatinca_pos.domain.Getriebe.values());
-
-        // Falls du Karosserie auch per Dropdown hättest:
         model.addAttribute("karosserieList", com.example.ciuban_babatinca_pos.domain.Karosserie.values());
-
-        // Und die vorhandenen Käufer (Personen)
         model.addAttribute("existingPersons", kaeuferService.getAll());
         return "autos/create";
     }
 
-    @PostMapping(ROUTE_CREATE)
+    /**
+     * Formular-Verarbeitung: POST „Neues Auto speichern“ (HTML-Redirect).
+     */
+    @PostMapping(value = ROUTE_CREATE, consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE, produces = MediaType.TEXT_HTML_VALUE)
     public String handleCreateForm(
             @Valid @ModelAttribute("newAuto") CreateAutoForm form,
             BindingResult result,
@@ -81,7 +85,9 @@ public class AutoController implements RedirectForwardSupport {
             @RequestHeader("X-API-KEY") String apiKey
     ) {
         if (result.hasErrors()) {
-            model.addAttribute("existingPersons", personService.getAll());
+            model.addAttribute("getriebeList", com.example.ciuban_babatinca_pos.domain.Getriebe.values());
+            model.addAttribute("karosserieList", com.example.ciuban_babatinca_pos.domain.Karosserie.values());
+            model.addAttribute("existingPersons", kaeuferService.getAll());
             return "autos/create";
         }
 
@@ -106,7 +112,10 @@ public class AutoController implements RedirectForwardSupport {
         return "redirect:" + BASE_URL;
     }
 
-    @GetMapping(ROUTE_EDIT)
+    /**
+     * Formular-Anzeige: „Auto bearbeiten“ (HTML).
+     */
+    @GetMapping(value = ROUTE_EDIT, produces = MediaType.TEXT_HTML_VALUE)
     public String showEditForm(
             @PathVariable Long id,
             Model model
@@ -124,7 +133,11 @@ public class AutoController implements RedirectForwardSupport {
                 .orElse("redirect:" + BASE_URL);
     }
 
-    @PostMapping(ROUTE_UPDATE)
+    /**
+     * Formular-Verarbeitung: POST „Auto aktualisieren“ (HTML-Redirect).
+     * Wir haben hier zwei Teil-Updates (Farbe + Vorbesitzer), die per Commands ablaufen.
+     */
+    @PostMapping(value = ROUTE_UPDATE, consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE, produces = MediaType.TEXT_HTML_VALUE)
     public String handleUpdateForm(
             @PathVariable Long id,
             @Valid @ModelAttribute("editAuto") UpdateAutoForm form,
@@ -147,7 +160,10 @@ public class AutoController implements RedirectForwardSupport {
         return "redirect:" + BASE_URL + "/" + id;
     }
 
-    @DeleteMapping(ROUTE_DELETE)
+    /**
+     * Löschen eines Autos (HTML-Redirect).
+     */
+    @DeleteMapping(value = ROUTE_DELETE, produces = MediaType.TEXT_HTML_VALUE)
     public String deleteAuto(
             @PathVariable Long id,
             @RequestHeader("X-API-KEY") String apiKey
