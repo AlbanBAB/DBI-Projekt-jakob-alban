@@ -1,58 +1,69 @@
 <!DOCTYPE html>
-<html lang="de" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background: linear-gradient(to right, #f8f9fa, #e9ecef);
-            height: 100vh;
-        }
-        .login-card {
-            max-width: 400px;
-            margin: auto;
-            margin-top: 10%;
-            padding: 2rem;
-            border-radius: 1rem;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            background-color: #ffffff;
-        }
-        .form-control:focus {
-            box-shadow: none;
-            border-color: #6c757d;
-        }
-        .btn-primary {
-            background-color: #6c757d;
-            border-color: #6c757d;
-        }
-        .btn-primary:hover {
-            background-color: #5a6268;
-            border-color: #545b62;
-        }
-    </style>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head th:replace="~{fragments/layout :: head('Login')}">
 </head>
-<body>
-<div class="login-card">
-    <h3 class="text-center mb-4">Login</h3>
-    <form th:action="@{/login}" method="post">
-        <div class="mb-3">
-            <label for="username" class="form-label">Benutzername</label>
-            <input type="text" class="form-control" id="username" name="username" placeholder="Benutzername" required>
+
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-rounded-shadow">
+                    <div class="card-body p-4">
+                        <h2 class="text-center mb-4">Login</h2>
+                        
+                        <div th:if="${param.error}" class="alert alert-danger">
+                            Ungültige Anmeldedaten
+                        </div>
+                        <div th:if="${param.logout}" class="alert alert-success">
+                            Sie wurden erfolgreich abgemeldet
+                        </div>
+
+                        <form th:action="@{/login}" method="post">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Benutzername</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person"></i>
+                                    </span>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="username" 
+                                           name="username" 
+                                           required 
+                                           autofocus>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label">Passwort</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-lock"></i>
+                                    </span>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="password" 
+                                           name="password" 
+                                           required>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Anmelden
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="mb-3">
-            <label for="password" class="form-label">Passwort</label>
-            <input type="password" class="form-control" id="password" name="password" placeholder="Passwort" required>
-        </div>
+    </div>
 
-        <button type="submit" class="btn btn-primary w-100">Einloggen</button>
-    </form>
-
-</div>
-
-<!-- Bootstrap JS (optional, für interaktive Komponenten) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <footer th:replace="~{fragments/layout :: footer}" class="mt-auto"></footer>
 </body>
 </html>
