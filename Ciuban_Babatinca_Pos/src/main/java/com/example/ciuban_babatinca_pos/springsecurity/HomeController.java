@@ -7,10 +7,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.security.Principal;
 
 @RestController
-@RequestMapping("/api/")
+@RequestMapping("/")
 public class HomeController {
     @GetMapping
-    public String home(Principal principal){
-        return "Hello, "+principal.getName();
-    }
-}
+    public String redirectToLogin() {
+        return "redirect:/login";
+    }}
