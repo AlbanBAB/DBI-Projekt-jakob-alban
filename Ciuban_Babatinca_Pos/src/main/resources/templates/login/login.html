@@ -2,11 +2,22 @@
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 
-<head th:replace="~{fragments/layout :: head('Login')}">
+<head>
+<title>Login</title>
+
+    <!-- Bootstrap 4 CSS (ohne integrity‐Attribute) -->
+    <link rel="stylesheet"
+          href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+          crossorigin="anonymous"/>
+
+    <!-- Bootstrap Icons (ohne integrity‐Attribute) -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
+          crossorigin="anonymous"/>
+
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-    <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
     <div class="container my-5">
         <div class="row justify-content-center">
@@ -64,6 +75,5 @@
         </div>
     </div>
 
-    <footer th:replace="~{fragments/layout :: footer}" class="mt-auto"></footer>
 </body>
 </html>

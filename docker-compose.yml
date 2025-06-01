@@ -1,0 +1,32 @@
+# Datei: docker-compose.yml (liegt in sj2425-4bhif-pos1-ciuban-babatinca/)
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: postgres-container
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: ./Ciuban_Babatinca_Pos    # ← Hier muss genau der Unterordner stehen,
+      dockerfile: Dockerfile             #     in dem Deine Dockerfile liegt.
+    container_name: ciuban-babatinca-pos-app
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: appdb
+      DB_USER: appuser
+      DB_PASS: apppassword
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
