@@ -61,6 +61,35 @@ public class SecurityConfig {
                 .build();
     }
 
+
+    //**
+
+    @Bean
+    @Order(2)
+    public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                // 1) CSRF standardmäßig anlassen, weil Thymeleaf-Formulare es brauchen
+                .csrf(csrf -> csrf.disable()) // oder: .csrf(csrf -> csrf.withDefaults())
+
+                // 2) Hier erlauben wir Public Endpoints
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/", "/login", "/error", "/logout/**").permitAll()
+                        .anyRequest().authenticated()
+                )
+
+                // 3) Formular‐Login (Spring Boot stellt automatisch "/login" bereit, falls du keine eigene Seite hast)
+                .formLogin(formLogin -> formLogin
+                                // Nach Login immer auf "/persons" weiterleiten (kannst du anpassen)
+                                .defaultSuccessUrl("/persons", true)
+                        // Wenn du später ein eigenes Login-Template baust, setze hier: .loginPage("/login")
+                )
+
+                // 4) HTTP Basic ausschalten (weil wir per Formular einloggen)
+                .httpBasic(basic -> basic.disable())
+
+                .build();
+    }
+
     @Bean
     public JwtDecoder jwtDecoder() {
         // EXACTLY like in deinem Screenshot: mit rsaKeys.publicKey()
