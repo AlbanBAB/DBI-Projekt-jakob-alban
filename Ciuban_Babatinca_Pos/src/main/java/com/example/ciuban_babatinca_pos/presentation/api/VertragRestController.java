@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/vertrags")
+@RequestMapping("/api/vertrags")
 public class VertragRestController {
     private final VertragService vertragService;
 

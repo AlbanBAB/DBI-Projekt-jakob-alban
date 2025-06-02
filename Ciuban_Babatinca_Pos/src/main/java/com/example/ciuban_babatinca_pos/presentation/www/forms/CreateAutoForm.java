@@ -20,7 +20,6 @@ public class CreateAutoForm {
     @NotNull
     private Integer vorbesitzer;
 
-    @NotNull
     private Long besitzerId;
 
     // Modell-Felder

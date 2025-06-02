@@ -39,9 +39,13 @@ public class AutoService {
             auto.setVorbesitzer(command.vorbesitzer());
             auto.setModell(command.modell());
 
-            Kaeufer kaeufer = kaeuferRepository.findById(new Person.PersonId(command.kaeuferId()))
-                    .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + command.kaeuferId() + " nicht gefunden"));
-            auto.setBesitzer(kaeufer);
+            if (command.kaeuferId() != null) {
+                Kaeufer kaeufer = kaeuferRepository.findById(new Person.PersonId(command.kaeuferId()))
+                        .orElseThrow(() -> new EntityNotFoundException("Käufer mit ID " + command.kaeuferId() + " nicht gefunden"));
+                auto.setBesitzer(kaeufer);
+            } else {
+                auto.setBesitzer(null);
+            }
 
             return autoRepository.save(auto);
         } catch (Exception e) {

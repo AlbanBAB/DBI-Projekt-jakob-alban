@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/autos")
+@RequestMapping("/api/autos")
 public class AutoRestController {
 
     private final AutoService autoservice;

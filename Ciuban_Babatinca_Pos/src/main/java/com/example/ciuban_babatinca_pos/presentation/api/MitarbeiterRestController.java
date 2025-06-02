@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/mitarbeiters")
+@RequestMapping("/api/mitarbeiters")
 public class MitarbeiterRestController {
     private final MitarbeiterService mitarbeiterService;
 

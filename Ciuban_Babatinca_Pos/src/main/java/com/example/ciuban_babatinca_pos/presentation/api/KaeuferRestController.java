@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/kaeufer")
+@RequestMapping("/api/kaeufer")
 public class KaeuferRestController {
     private final KaeuferService kaeuferService;
 

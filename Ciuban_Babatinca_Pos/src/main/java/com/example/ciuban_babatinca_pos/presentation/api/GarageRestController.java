@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/garages")
+@RequestMapping("/api/garages")
 public class GarageRestController {
     private final GarageService garageService;
 

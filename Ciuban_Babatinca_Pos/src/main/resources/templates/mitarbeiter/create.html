@@ -3,116 +3,97 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+
     <title>Neuen Mitarbeiter erstellen – Verwaltung</title>
+
     <!-- Bootstrap 4 CSS -->
     <link rel="stylesheet"
           href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
-          integrity="sha384-M+5s9uGpvrmtCc5K0OwPIZVZZmkUIt3eQj8sF5d5OevbP6On6//coC68hG4/jnI2"
           crossorigin="anonymous"/>
-          
-    <!-- Bootstrap Icons (ohne integrity-Attribute) -->
+
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
           crossorigin="anonymous"/>
+
+    <!-- eigenes CSS -->
+    <link rel="stylesheet" th:href="@{/css/custom.css}"/>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <a class="navbar-brand" th:href="@{/}">Verwaltung</a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav">
-            <li class="nav-item"><a class="nav-link" th:href="@{/autos}">Autos</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/garagen}">Garagen</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/kaeufer}">Käufer</a></li>
-            <li class="nav-item active"><a class="nav-link" th:href="@{/mitarbeiter}">Mitarbeiter</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/vertraege}">Verträge</a></li>
-        </ul>
-    </div>
-</nav>
+<!-- Header einbinden -->
+<div th:replace="fragments/header :: header"></div>
 
 <div class="container mt-4">
     <h1>Neuen Mitarbeiter erstellen</h1>
 
-    <form th:action="@{/mitarbeiter}" th:object="${newMitarbeiter}" method="post">
-        <div class="form-row">
-            <div class="form-group col-md-4">
-                <label for="vorname">Vorname</label>
-                <input type="text" th:field="*{vorname}" class="form-control" id="vorname" placeholder="Sabine"/>
-                <div th:if="${#fields.hasErrors('vorname')}"
-                     th:errors="*{vorname}" class="text-danger"></div>
-            </div>
-            <div class="form-group col-md-4">
-                <label for="nachname">Nachname</label>
-                <input type="text" th:field="*{nachname}" class="form-control" id="nachname" placeholder="Becker"/>
-                <div th:if="${#fields.hasErrors('nachname')}"
-                     th:errors="*{nachname}" class="text-danger"></div>
-            </div>
+    <form th:action="@{/mitarbeiter}" th:object="${newMitarbeiter}" method="post"
+          onsubmit="console.log('>> (JS) Mitarbeiter create-Formular abschicken:', Object.fromEntries(new FormData(this)))">
+
+        <!-- Vorname -->
+        <div class="form-group">
+            <label for="vorname">Vorname</label>
+            <input type="text" th:field="*{vorname}" class="form-control" id="vorname" placeholder="Erika"/>
+            <div th:if="${#fields.hasErrors('vorname')}"
+                 th:errors="*{vorname}" class="text-danger"></div>
         </div>
 
-        <div class="form-row">
-            <div class="form-group col-md-4">
-                <label for="telefonnummer">Telefonnummer</label>
-                <input type="text" th:field="*{telefonnummer}" class="form-control" id="telefonnummer"
-                       placeholder="0123/987654"/>
-                <div th:if="${#fields.hasErrors('telefonnummer')}"
-                     th:errors="*{telefonnummer}" class="text-danger"></div>
-            </div>
-            <div class="form-group col-md-4">
-                <label for="email">E-Mail</label>
-                <input type="email" th:field="*{email}" class="form-control" id="email" placeholder="sabine@example.com"/>
-                <div th:if="${#fields.hasErrors('email')}"
-                     th:errors="*{email}" class="text-danger"></div>
-            </div>
+        <!-- Nachname -->
+        <div class="form-group">
+            <label for="nachname">Nachname</label>
+            <input type="text" th:field="*{nachname}" class="form-control" id="nachname" placeholder="Muster"/>
+            <div th:if="${#fields.hasErrors('nachname')}"
+                 th:errors="*{nachname}" class="text-danger"></div>
         </div>
 
-        <div class="form-row">
-            <div class="form-group col-md-4">
-                <label for="typ">Typ</label>
-                <select th:field="*{typ}" class="form-control" id="typ">
-                    <option value="" disabled>– Bitte wählen –</option>
-                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).WERKSTATTMECHANIKER}"
-                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).WERKSTATTMECHANIKER}">
-                    </option>
-                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).AUFSICHT}"
-                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).AUFSICHT}">
-                    </option>
-                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).VERKAUEFER}"
-                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).VERKAUEFER}">
-                    </option>
-                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).PUTZKRAFT}"
-                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).PUTZKRAFT}">
-                    </option>
-                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).SERVICE}"
-                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).SERVICE}">
-                    </option>
-                    <option th:value="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).MANAGER}"
-                            th:text="${T(com.example.ciuban_babatinca_pos.domain.MitarbeiterTyp).MANAGER}">
-                    </option>
-                </select>
-                <div th:if="${#fields.hasErrors('typ')}"
-                     th:errors="*{typ}" class="text-danger"></div>
-            </div>
+        <!-- Telefonnummer -->
+        <div class="form-group">
+            <label for="telefonnummer">Telefonnummer</label>
+            <input type="text" th:field="*{telefonnummer}" class="form-control" id="telefonnummer" placeholder="0123456789"/>
+            <div th:if="${#fields.hasErrors('telefonnummer')}"
+                 th:errors="*{telefonnummer}" class="text-danger"></div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+            <label for="email">E-Mail</label>
+            <input type="email" th:field="*{email}" class="form-control" id="email" placeholder="erika@example.com"/>
+            <div th:if="${#fields.hasErrors('email')}"
+                 th:errors="*{email}" class="text-danger"></div>
+        </div>
+
+        <!-- MitarbeiterTyp (Enum) -->
+        <div class="form-group">
+            <label for="typ">Typ</label>
+            <select th:field="*{typ}" class="form-control" id="typ">
+                <option value="" disabled>– Bitte wählen –</option>
+                <option th:value="WERKSTATTMECHANIKER" th:text="${'WERKSTATTMECHANIKER'}"></option>
+                <option th:value="AUFSICHT"              th:text="${'AUFSICHT'}"></option>
+                <option th:value="VERKAUEFER"            th:text="${'VERKAUEFER'}"></option>
+                <option th:value="PUTZKRAFT"             th:text="${'PUTZKRAFT'}"></option>
+                <option th:value="SERVICE"               th:text="${'SERVICE'}"></option>
+                <option th:value="MANAGER"               th:text="${'MANAGER'}"></option>
+            </select>
+            <div th:if="${#fields.hasErrors('typ')}"
+                 th:errors="*{typ}" class="text-danger"></div>
         </div>
 
         <div class="mt-4">
-            <a th:href="@{/mitarbeiter}" class="btn btn-secondary">Abbrechen</a>
-            <button type="submit" class="btn btn-success">Speichern</button>
+            <a th:href="@{/mitarbeiter}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Abbrechen
+            </a>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-lg"></i> Speichern
+            </button>
         </div>
     </form>
 </div>
 
-<!-- Footer -->
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-        integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-        crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-        integrity="sha384-9/reFTGAW83EW2RDu7g8f04h4/jhcQ9vFG9WICGsnoPf5T1KQmUhzK2yurY5Ty7M"
-        crossorigin="anonymous"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
-        integrity="sha384-B0UglyR+LyP8eQv7FQv+8uV5Qbs58F96U7Rpz1GZlZh6WQxxX+n0NKY2XpnJf5eI"
-        crossorigin="anonymous"></script>
+<!-- Footer einbinden -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- Bootstrap 4 JS + Dependencies -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" crossorigin="anonymous"></script>
 </body>
 </html>

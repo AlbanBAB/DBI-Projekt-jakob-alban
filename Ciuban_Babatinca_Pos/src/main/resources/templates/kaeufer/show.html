@@ -2,31 +2,36 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
     <title>Käufer anzeigen – Verwaltung</title>
-    
-    <!-- Bootstrap 4 CSS (ohne integrity-Attribute) -->
+
+    <!-- Bootstrap 4 CSS -->
     <link rel="stylesheet"
           href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
           crossorigin="anonymous"/>
-          
-    <!-- Bootstrap Icons (ohne integrity-Attribute) -->
+
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
           crossorigin="anonymous"/>
+
+    <!-- eigenes CSS -->
+    <link rel="stylesheet" th:href="@{/css/custom.css}"/>
 </head>
 <body>
-<!-- Header‐Fragment einbinden -->
+<!-- Header einbinden -->
 <div th:replace="fragments/header :: header"></div>
 
 <div class="container mt-4">
     <h1>Käufer anzeigen</h1>
+
     <div class="card mt-3">
         <div class="card-header">Details für Käufer</div>
         <div class="card-body">
             <dl class="row">
                 <dt class="col-sm-3">ID</dt>
-                <dd class="col-sm-9" th:text="${kaeufer.id}">1</dd>
+                <dd class="col-sm-9" th:text="${kaeufer.id.id()}">1</dd>
 
                 <dt class="col-sm-3">Vorname</dt>
                 <dd class="col-sm-9" th:text="${kaeufer.vorname}">Max</dd>
@@ -35,31 +40,43 @@
                 <dd class="col-sm-9" th:text="${kaeufer.nachname}">Mustermann</dd>
 
                 <dt class="col-sm-3">Telefonnummer</dt>
-                <dd class="col-sm-9" th:text="${kaeufer.telefonnummer}">0123/456789</dd>
+                <dd class="col-sm-9" th:text="${kaeufer.telefonnummer}">+43 1 2345678</dd>
 
                 <dt class="col-sm-3">E-Mail</dt>
                 <dd class="col-sm-9" th:text="${kaeufer.email}">max@example.com</dd>
+
+                <dt class="col-sm-3">Ort</dt>
+                <dd class="col-sm-9" th:text="${kaeufer.adresse.ort}">Wien</dd>
+
+                <dt class="col-sm-3">PLZ</dt>
+                <dd class="col-sm-9" th:text="${kaeufer.adresse.plz}">1010</dd>
+
+                <dt class="col-sm-3">Straße</dt>
+                <dd class="col-sm-9" th:text="${kaeufer.adresse.strasse}">Mariahilfer Straße</dd>
+
+                <dt class="col-sm-3">Hausnummer</dt>
+                <dd class="col-sm-9" th:text="${kaeufer.adresse.hausnr}">123</dd>
             </dl>
         </div>
         <div class="card-footer">
             <a th:href="@{/kaeufer}" class="btn btn-secondary">
-                <i class="bi bi-arrow-left"></i> Zurück zur Liste
+                <i class="bi bi-arrow-left"></i> Zurück
             </a>
-            <a th:href="@{|/kaeufer/${kaeufer.id}/edit|}" class="btn btn-warning">
-                <i class="bi bi-pencil"></i> Bearbeiten
+            <a th:href="@{|/kaeufer/${kaeufer.id.id()}/edit|}" class="btn btn-warning">
+                <i class="bi bi-pencil-fill"></i> Bearbeiten
             </a>
-            <form th:action="@{|/kaeufer/delete/${kaeufer.id}|}" method="post" style="display:inline-block;">
-                <input type="hidden" name="_method" value="delete"/>
+            <!-- Lösch-Formular (POST) -->
+            <form th:action="@{|/kaeufer/delete/${kaeufer.id.id()}|}" method="post" style="display:inline-block;">
                 <button type="submit" class="btn btn-danger"
-                        onclick="return confirm('Möchten Sie diesen Käufer wirklich löschen?');">
-                    <i class="bi bi-trash"></i> Löschen
+                        onclick="return confirm('Käufer wirklich löschen?');">
+                    <i class="bi bi-trash-fill"></i>
                 </button>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Footer‐Fragment einbinden -->
+<!-- Footer einbinden -->
 <div th:replace="fragments/footer :: footer"></div>
 
 <!-- Bootstrap 4 JS + Dependencies -->

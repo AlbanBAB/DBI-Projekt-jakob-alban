@@ -3,81 +3,74 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+
     <title>Käufer bearbeiten – Verwaltung</title>
-    
-    <!-- Bootstrap 4 CSS (ohne integrity-Attribute) -->
+
+    <!-- Bootstrap 4 CSS -->
     <link rel="stylesheet"
           href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
           crossorigin="anonymous"/>
-          
-    <!-- Bootstrap Icons (ohne integrity-Attribute) -->
+
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
           crossorigin="anonymous"/>
+
+    <!-- eigenes CSS -->
+    <link rel="stylesheet" th:href="@{/css/custom.css}"/>
 </head>
 <body>
-<!-- Header‐Fragment einbinden -->
+<!-- Header einbinden -->
 <div th:replace="fragments/header :: header"></div>
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <a class="navbar-brand" th:href="@{/}">Verwaltung</a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav">
-            <li class="nav-item"><a class="nav-link" th:href="@{/autos}">Autos</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/garagen}">Garagen</a></li>
-            <li class="nav-item active"><a class="nav-link" th:href="@{/kaeufer}">Käufer</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/mitarbeiter}">Mitarbeiter</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/vertraege}">Verträge</a></li>
-        </ul>
-    </div>
-</nav>
 
 <div class="container mt-4">
     <h1>Käufer bearbeiten</h1>
 
     <form th:action="@{|/kaeufer/${editKaeufer.id}|}" th:object="${editKaeufer}" method="post">
-        <input type="hidden" name="_method" value="post"/>
-
-        <h5>Adresse</h5>
+        <!-- Adressdaten ändern -->
         <div class="form-row">
             <div class="form-group col-md-3">
-                <label for="strasse">Straße</label>
-                <input type="text" th:field="*{strasse}" class="form-control" id="strasse"/>
-                <div th:if="${#fields.hasErrors('strasse')}"
-                     th:errors="*{strasse}" class="text-danger"></div>
-            </div>
-            <div class="form-group col-md-2">
-                <label for="hausnummer">Hausnummer</label>
-                <input type="text" th:field="*{hausnummer}" class="form-control" id="hausnummer"/>
-                <div th:if="${#fields.hasErrors('hausnummer')}"
-                     th:errors="*{hausnummer}" class="text-danger"></div>
+                <label for="ort">Ort</label>
+                <input type="text" th:field="*{ort}"
+                       class="form-control" id="ort" placeholder="z. B. Wien"/>
+                <div th:if="${#fields.hasErrors('ort')}"
+                     th:errors="*{ort}" class="text-danger"></div>
             </div>
             <div class="form-group col-md-2">
                 <label for="plz">PLZ</label>
-                <input type="text" th:field="*{plz}" class="form-control" id="plz"/>
+                <input type="text" th:field="*{plz}"
+                       class="form-control" id="plz" placeholder="z. B. 1010"/>
                 <div th:if="${#fields.hasErrors('plz')}"
                      th:errors="*{plz}" class="text-danger"></div>
             </div>
+            <div class="form-group col-md-4">
+                <label for="strasse">Straße</label>
+                <input type="text" th:field="*{strasse}"
+                       class="form-control" id="strasse" placeholder="z. B. Mariahilfer Straße"/>
+                <div th:if="${#fields.hasErrors('strasse')}"
+                     th:errors="*{strasse}" class="text-danger"></div>
+            </div>
             <div class="form-group col-md-3">
-                <label for="ort">Ort</label>
-                <input type="text" th:field="*{ort}" class="form-control" id="ort"/>
-                <div th:if="${#fields.hasErrors('ort')}"
-                     th:errors="*{ort}" class="text-danger"></div>
+                <label for="hausnummer">Hausnummer</label>
+                <input type="text" th:field="*{hausnummer}"
+                       class="form-control" id="hausnummer" placeholder="z. B. 123"/>
+                <div th:if="${#fields.hasErrors('hausnummer')}"
+                     th:errors="*{hausnummer}" class="text-danger"></div>
             </div>
         </div>
 
         <div class="mt-4">
-            <a th:href="@{|/kaeufer/${editKaeufer.id}|}" class="btn btn-secondary">Abbrechen</a>
-            <button type="submit" class="btn btn-success">Speichern</button>
+            <a th:href="@{|/kaeufer/${editKaeufer.id}|}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Abbrechen
+            </a>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-lg"></i> Speichern
+            </button>
         </div>
     </form>
 </div>
 
-<!-- Footer‐Fragment einbinden -->
+<!-- Footer einbinden -->
 <div th:replace="fragments/footer :: footer"></div>
 
 <!-- Bootstrap 4 JS + Dependencies -->
