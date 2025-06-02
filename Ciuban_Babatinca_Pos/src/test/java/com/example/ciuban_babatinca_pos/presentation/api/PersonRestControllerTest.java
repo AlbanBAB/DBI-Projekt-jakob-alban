@@ -5,6 +5,9 @@ import com.example.ciuban_babatinca_pos.commands.PersonCommands.PersonUpdateTelC
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.dtos.PersonDto;
 import com.example.ciuban_babatinca_pos.service.PersonService;
+import com.example.ciuban_babatinca_pos.springsecurity.SecurityConfig;
+import com.example.ciuban_babatinca_pos.springsecurity.TokenService;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -13,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -27,6 +31,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 @WebMvcTest(controllers = PersonRestController.class)
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -35,8 +40,15 @@ class PersonRestControllerTest {
     private @Autowired MockMvc mockMvc;
     private @MockitoBean PersonService personService;
     private ObjectMapper objectMapper;
+    @MockitoBean
+    private SecurityConfig securityConfig;
+    @MockitoBean
+    private TokenService tokenService;
+    @MockitoBean
+    private ApiKeyService apiKeyService;
 
     @Test
+    @WithMockUser
     void get_all_personen_with_data_returns_200_0K() throws Exception {
         var vorname = "Klaus";
         var nachname = "Unger";
@@ -55,6 +67,7 @@ class PersonRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void get_person_by_id_returns_200_OK() throws Exception {
         var vorname = "Klaus";
         var nachname = "Unger";
@@ -78,6 +91,7 @@ class PersonRestControllerTest {
 
 
     @Test
+    @WithMockUser
     void get_all_personen_with_no_data_returns_204_NOCONTENT() throws Exception {
         when(personService.getAll()).thenReturn(Collections.emptyList());
 
@@ -87,6 +101,7 @@ class PersonRestControllerTest {
 
 
     @Test
+    @WithMockUser
     void create_person_returns_201_Created() throws Exception {
         var vorname = "Klaus";
         var nachname = "Unger";
@@ -97,6 +112,7 @@ class PersonRestControllerTest {
         when(personService.createPerson(anyString(), any(PersonCreateCommand.class))).thenReturn(person);
         var personDto = new PersonDto(person);
         mockMvc.perform(post("/persons")
+                        .with(csrf())
                         .header("apiKey", "validApiKey")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(personDto)))
@@ -105,13 +121,15 @@ class PersonRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void delete_person_returns_204_NoContent_when_successful() throws Exception {
         String apiKey = "validApiKey";
         Long Id = 1L;
 
         doNothing().when(personService).deletePerson(apiKey, Id);
 
-        mockMvc.perform(delete("/persons/" + apiKey + "/" + Id))
+        mockMvc.perform(delete("/persons/" + apiKey + "/" + Id)
+                        .with(csrf()))
                 .andExpect(status().isNoContent());
 
         verify(personService, times(1)).deletePerson(apiKey, Id);
@@ -119,6 +137,7 @@ class PersonRestControllerTest {
 
 
     @Test
+    @WithMockUser
     void update_person_email_returns_200_OK() throws Exception {
         var apiKey = "validApiKey";
         var Id = 1L;
@@ -141,6 +160,7 @@ class PersonRestControllerTest {
         personService.updatePersonEmail(apiKey, command);
 
         mockMvc.perform(put("/persons/" + apiKey + "/email")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(command)))
                 .andExpect(status().isOk());
@@ -148,6 +168,7 @@ class PersonRestControllerTest {
 
 
     @Test
+    @WithMockUser
     void update_person_telefonnummer_returns_200_OK() throws Exception {
         var apiKey = "validApiKey";
         var Id = 1L;
@@ -170,12 +191,14 @@ class PersonRestControllerTest {
         personService.updatePersonTel(apiKey, command);
 
         mockMvc.perform(put("/persons/" + apiKey + "/telefonnummer")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(command)))
                 .andExpect(status().isOk());
     }
 
     @Test
+    @WithMockUser
     void delete_Person_returns_404_NotFound_when_auto_does_not_exist() throws Exception {
         String apiKey = "validApiKey";
         Long Id = 99L;
@@ -183,12 +206,13 @@ class PersonRestControllerTest {
         doThrow(new EntityNotFoundException("Person mit ID " + Id + " nicht gefunden"))
                 .when(personService).deletePerson(apiKey, Id);
 
-
-        mockMvc.perform(delete("/persons/" + apiKey + "/" + Id))
+        mockMvc.perform(delete("/persons/" + apiKey + "/" + Id)
+                        .with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
     @Test
+    @WithMockUser
     void delete_Person_returns_401_Unauthorized_when_apiKey_is_invalid() throws Exception {
         String invalidApiKey = "invalidApiKey";
         Long Id = 1L;
@@ -196,7 +220,8 @@ class PersonRestControllerTest {
         doThrow(new SecurityException("Ungültiger API-Key!"))
                 .when(personService).deletePerson(invalidApiKey, Id);
 
-        mockMvc.perform(delete("/persons/" + invalidApiKey + "/" + Id))
+        mockMvc.perform(delete("/persons/" + invalidApiKey + "/" + Id)
+                        .with(csrf()))
                 .andExpect(status().isUnauthorized());
     }
 

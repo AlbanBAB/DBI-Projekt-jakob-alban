@@ -11,6 +11,9 @@ import com.example.ciuban_babatinca_pos.dtos.AutoDto;
 import com.example.ciuban_babatinca_pos.dtos.KaeuferDto;
 import com.example.ciuban_babatinca_pos.service.AutoService;
 import com.example.ciuban_babatinca_pos.service.KaeuferService;
+import com.example.ciuban_babatinca_pos.springsecurity.SecurityConfig;
+import com.example.ciuban_babatinca_pos.springsecurity.TokenService;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -34,6 +38,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 @WebMvcTest(controllers = KaeuferRestController.class)
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -41,8 +46,15 @@ class KaeuferRestControllerTest {
 
     private @Autowired MockMvc mockMvc;
     private @MockitoBean KaeuferService kaeuferService;
+    @MockitoBean
+    private SecurityConfig securityConfig;
+    @MockitoBean
+    private TokenService tokenService;
+    @MockitoBean
+    private ApiKeyService apiKeyService;
 
     @Test
+    @WithMockUser
     void get_kaeufer_by_id_returns_200_OK() throws Exception {
         var vorname = "Alban";
         var nachname = "Babatinca";
@@ -68,6 +80,7 @@ class KaeuferRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void get_all_kaeufer_with_data_returns_200_0K() throws Exception {
         var vorname = "Alban";
         var nachname = "Babatinca";
@@ -91,6 +104,7 @@ class KaeuferRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void get_all_kaeufer_with_no_data_returns_204_NOCONTENT() throws Exception {
         when(kaeuferService.getAll()).thenReturn(Collections.emptyList());
 
@@ -100,6 +114,7 @@ class KaeuferRestControllerTest {
 
 
     @Test
+    @WithMockUser
     void create_auto_returns_201_Created() throws Exception {
         var kaeufer = new Kaeufer("David", "Ciuban", new Telefonnummer("+430123456789"), new Email("david@gmail.at"), new Adresse("Wien", "1100", "spengergasse", "5"));
         kaeufer.setId(new Person.PersonId(99L));
@@ -108,6 +123,7 @@ class KaeuferRestControllerTest {
         when(kaeuferService.createKaeufer(anyString(), any(KaeuferCreateCommand.class))).thenReturn(kaeufer);
 
         mockMvc.perform(post("/kaeufer")
+                        .with(csrf())
                         .header("apiKey", "validApiKey")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(kaeuferDto)))
@@ -121,6 +137,7 @@ class KaeuferRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void update_kaeufer_tel_returns_200_OK() throws Exception {
         var id = new Person.PersonId(99L);
         var apiKey = "validApiKey";
@@ -129,8 +146,6 @@ class KaeuferRestControllerTest {
 
         String neueTel = "+430123456781";
         var command = new KaeuferUpdateTelCommand(99L, neueTel);
-
-
 
         when(kaeuferService.updateKaeuferTel(eq(apiKey), any(KaeuferUpdateTelCommand.class)))
                 .thenAnswer(invocation -> {
@@ -142,6 +157,7 @@ class KaeuferRestControllerTest {
         kaeuferService.updateKaeuferTel(apiKey, command);
 
         mockMvc.perform(put("/kaeufer/" + apiKey + "/telefonnummer")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(command)))
                 .andExpect(status().isOk())
@@ -150,6 +166,7 @@ class KaeuferRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void update_kaeufer_email_returns_200_OK() throws Exception {
         var id = new Person.PersonId(99L);
         var apiKey = "validApiKey";
@@ -158,8 +175,6 @@ class KaeuferRestControllerTest {
 
         String neueEmail = "david@gmail.at";
         var command = new KaeuferUpdateEmailCommand(99L, neueEmail);
-
-
 
         when(kaeuferService.updateKaeuferEmail(eq(apiKey), any(KaeuferUpdateEmailCommand.class)))
                 .thenAnswer(invocation -> {
@@ -171,6 +186,7 @@ class KaeuferRestControllerTest {
         kaeuferService.updateKaeuferEmail(apiKey, command);
 
         mockMvc.perform(put("/kaeufer/" + apiKey + "/email")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(command)))
                 .andExpect(status().isOk())
@@ -179,6 +195,7 @@ class KaeuferRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void update_kaeufer_adresse_returns_200_OK() throws Exception {
         var id = new Person.PersonId(99L);
         var apiKey = "validApiKey";
@@ -187,8 +204,6 @@ class KaeuferRestControllerTest {
 
         Adresse neueAdresse = new Adresse("Wien", "1100", "spengergasse", "1");
         var command = new KaeuferUpdateAdresseCommand(99L, neueAdresse);
-
-
 
         when(kaeuferService.updateKaeuferAdresse(eq(apiKey), any(KaeuferUpdateAdresseCommand.class)))
                 .thenAnswer(invocation -> {
@@ -200,6 +215,7 @@ class KaeuferRestControllerTest {
         kaeuferService.updateKaeuferAdresse(apiKey, command);
 
         mockMvc.perform(put("/kaeufer/" + apiKey + "/adresse")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(command)))
                 .andExpect(status().isOk())
@@ -208,19 +224,22 @@ class KaeuferRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void deleteKaeufer_returns_204_NoContent_when_successful() throws Exception {
         String apiKey = "validApiKey";
         Long kaeuferId = 1L;
 
         doNothing().when(kaeuferService).deleteKaeufer(apiKey, kaeuferId);
 
-        mockMvc.perform(delete("/kaeufer/" + apiKey + "/" + kaeuferId))
+        mockMvc.perform(delete("/kaeufer/" + apiKey + "/" + kaeuferId)
+                        .with(csrf()))
                 .andExpect(status().isNoContent());
 
         verify(kaeuferService, times(1)).deleteKaeufer(apiKey, kaeuferId);
     }
 
     @Test
+    @WithMockUser
     void deleteKaeufer_returns_404_NotFound_when_auto_does_not_exist() throws Exception {
         String apiKey = "validApiKey";
         Long kaeuferId = 99L;
@@ -228,12 +247,13 @@ class KaeuferRestControllerTest {
         doThrow(new EntityNotFoundException("Kaeufer mit ID " + kaeuferId + " nicht gefunden"))
                 .when(kaeuferService).deleteKaeufer(apiKey, kaeuferId);
 
-
-        mockMvc.perform(delete("/kaeufer/" + apiKey + "/" + kaeuferId))
+        mockMvc.perform(delete("/kaeufer/" + apiKey + "/" + kaeuferId)
+                        .with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
     @Test
+    @WithMockUser
     void deleteKaeufer_returns_401_Unauthorized_when_apiKey_is_invalid() throws Exception {
         String invalidApiKey = "invalidApiKey";
         Long kaeuferId = 1L;
@@ -241,7 +261,8 @@ class KaeuferRestControllerTest {
         doThrow(new SecurityException("Ungültiger API-Key!"))
                 .when(kaeuferService).deleteKaeufer(invalidApiKey, kaeuferId);
 
-        mockMvc.perform(delete("/kaeufer/" + invalidApiKey + "/" + kaeuferId))
+        mockMvc.perform(delete("/kaeufer/" + invalidApiKey + "/" + kaeuferId)
+                        .with(csrf()))
                 .andExpect(status().isUnauthorized());
     }
 

@@ -5,7 +5,10 @@ import com.example.ciuban_babatinca_pos.commands.AutoCommands.AutoUpdateFarbeCom
 import com.example.ciuban_babatinca_pos.commands.AutoCommands.AutoUpdateVorbesitzerCommand;
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.dtos.AutoDto;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
 import com.example.ciuban_babatinca_pos.service.AutoService;
+import com.example.ciuban_babatinca_pos.springsecurity.SecurityConfig;
+import com.example.ciuban_babatinca_pos.springsecurity.TokenService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,9 +22,11 @@ import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 
 import java.time.LocalDate;
 import java.util.Collections;
@@ -34,6 +39,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 @WebMvcTest(AutoRestController.class)
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -43,8 +49,17 @@ class AutoRestControllerTest {
     private @MockitoBean AutoService autoService;
     @Autowired
     private ObjectMapper objectMapper;
+    @MockitoBean
+    private SecurityConfig securityConfig;
+
+    @MockitoBean
+    private TokenService tokenService;
+
+    @MockitoBean
+    private ApiKeyService apiKeyService;
 
 
+    @WithMockUser
     @Test
     void get_auto_by_id_returns_200_OK() throws Exception {
         var kennzeichen = new Kennzeichen("W123455");
@@ -69,6 +84,7 @@ class AutoRestControllerTest {
                 .andExpect(jsonPath("$.modell.marke").value(auto.getModell().marke()));
     }
 
+    @WithMockUser
     @Test
     void get_all_autos_with_data_returns_200_0K() throws Exception {
         var kennzeichen = new Kennzeichen("W123455");
@@ -92,6 +108,7 @@ class AutoRestControllerTest {
 
     }
 
+    @WithMockUser
     @Test
     void get_all_autos_with_no_data_returns_204_NOCONTENT() throws Exception {
         when(autoService.getAll()).thenReturn(Collections.emptyList());
@@ -102,6 +119,7 @@ class AutoRestControllerTest {
 
 
     @Test
+    @WithMockUser
     void create_auto_returns_201_Created() throws Exception {
         var kennzeichen = new Kennzeichen("W123455");
         var garantie = LocalDate.of(1990, 1, 1);
@@ -116,6 +134,7 @@ class AutoRestControllerTest {
         when(autoService.createAuto(anyString(), any(AutoCreateCommand.class))).thenReturn(auto);
 
         mockMvc.perform(post("/autos")
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
                         .header("apiKey", "validApiKey")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(autoDto)))
@@ -130,6 +149,7 @@ class AutoRestControllerTest {
 
 
     @Test
+    @WithMockUser
     void update_auto_farbe_returns_200_OK() throws Exception {
         var apiKey = "validApiKey";
         var autoId = 1L;
@@ -145,8 +165,6 @@ class AutoRestControllerTest {
         auto.setAutoId(new Auto.AutoId(autoId));
         var command = new AutoUpdateFarbeCommand(autoId, neueFarbe);
 
-
-
         when(autoService.updateAutoFarbe(eq(apiKey), any(AutoUpdateFarbeCommand.class)))
                 .thenAnswer(invocation -> {
                     AutoUpdateFarbeCommand cmd = invocation.getArgument(1);
@@ -156,6 +174,7 @@ class AutoRestControllerTest {
         autoService.updateAutoFarbe(apiKey, command);
 
         mockMvc.perform(put("/autos/" + apiKey + "/farbe")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(command)))
                 .andExpect(status().isOk())
@@ -164,6 +183,7 @@ class AutoRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void update_auto_vorbesitzer_returns_200_OK() throws Exception {
         var apiKey = "validApiKey";
         var autoId = 1L;
@@ -179,8 +199,6 @@ class AutoRestControllerTest {
         auto.setAutoId(new Auto.AutoId(autoId));
         var command = new AutoUpdateVorbesitzerCommand(autoId, neueVorbesitzer);
 
-
-
         when(autoService.updateAutoVorbesitzer(eq(apiKey), any(AutoUpdateVorbesitzerCommand.class)))
                 .thenAnswer(invocation -> {
                     AutoUpdateVorbesitzerCommand cmd = invocation.getArgument(1);
@@ -190,6 +208,7 @@ class AutoRestControllerTest {
         autoService.updateAutoVorbesitzer(apiKey, command);
 
         mockMvc.perform(put("/autos/" + apiKey + "/vorbesitzer")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(new ObjectMapper().writeValueAsString(command)))
                 .andExpect(status().isOk())
@@ -198,19 +217,22 @@ class AutoRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void deleteAuto_returns_204_NoContent_when_successful() throws Exception {
         String apiKey = "validApiKey";
         Long autoId = 1L;
 
         doNothing().when(autoService).deleteAuto(apiKey, autoId);
 
-        mockMvc.perform(delete("/autos/" + apiKey + "/" + autoId))
+        mockMvc.perform(delete("/autos/" + apiKey + "/" + autoId)
+                        .with(csrf()))
                 .andExpect(status().isNoContent());
 
         verify(autoService, times(1)).deleteAuto(apiKey, autoId);
     }
 
     @Test
+    @WithMockUser
     void deleteAuto_returns_404_NotFound_when_auto_does_not_exist() throws Exception {
         String apiKey = "validApiKey";
         Long autoId = 99L;
@@ -218,12 +240,13 @@ class AutoRestControllerTest {
         doThrow(new EntityNotFoundException("Auto mit ID " + autoId + " nicht gefunden"))
                 .when(autoService).deleteAuto(apiKey, autoId);
 
-
-        mockMvc.perform(delete("/autos/" + apiKey + "/" + autoId))
+        mockMvc.perform(delete("/autos/" + apiKey + "/" + autoId)
+                        .with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
     @Test
+    @WithMockUser
     void deleteAuto_returns_401_Unauthorized_when_apiKey_is_invalid() throws Exception {
         String invalidApiKey = "invalidApiKey";
         Long autoId = 1L;
@@ -231,7 +254,8 @@ class AutoRestControllerTest {
         doThrow(new SecurityException("Ungültiger API-Key!"))
                 .when(autoService).deleteAuto(invalidApiKey, autoId);
 
-        mockMvc.perform(delete("/autos/" + invalidApiKey + "/" + autoId))
+        mockMvc.perform(delete("/autos/" + invalidApiKey + "/" + autoId)
+                        .with(csrf()))
                 .andExpect(status().isUnauthorized());
     }
 

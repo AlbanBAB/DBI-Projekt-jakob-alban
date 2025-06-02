@@ -2,6 +2,9 @@ package com.example.ciuban_babatinca_pos.presentation.www;
 
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.service.KaeuferService;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import com.example.ciuban_babatinca_pos.springsecurity.SecurityConfig;
+import com.example.ciuban_babatinca_pos.springsecurity.TokenService;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -32,6 +35,15 @@ class KaeuferControllerTest {
 
     @MockitoBean
     private KaeuferService kaeuferService;
+
+    @MockitoBean
+    private SecurityConfig securityConfig;
+
+    @MockitoBean
+    private TokenService tokenService;
+
+    @MockitoBean
+    private ApiKeyService apiKeyService;
 
     private Kaeufer createTestKaeufer() {
         var kaeufer = new Kaeufer(
@@ -144,6 +156,58 @@ class KaeuferControllerTest {
 
     @Test
     @WithMockUser
+    void show_should_redirect_to_index_when_kaeufer_not_found() throws Exception {
+        // Given
+        when(kaeuferService.getKaeufer(1L)).thenReturn(Optional.empty());
+
+        // When & Then
+        mockMvc.perform(get("/kaeufer/1")
+                .accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(view().name("kaeufer/index"));
+    }
+
+    @Test
+    @WithMockUser
+    void showCreateForm_should_display_empty_form() throws Exception {
+        // When & Then
+        mockMvc.perform(get("/kaeufer/new")
+                .accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(view().name("kaeufer/create"))
+                .andExpect(model().attributeExists("newKaeufer"));
+    }
+
+    @Test
+    @WithMockUser
+    void showEditForm_should_display_form_with_kaeufer_data() throws Exception {
+        // Given
+        var kaeufer = createTestKaeufer();
+        when(kaeuferService.getKaeufer(1L)).thenReturn(Optional.of(kaeufer));
+
+        // When & Then
+        mockMvc.perform(get("/kaeufer/1/edit")
+                .accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(view().name("kaeufer/edit"))
+                .andExpect(model().attributeExists("editKaeufer"));
+    }
+
+    @Test
+    @WithMockUser
+    void showEditForm_should_redirect_to_index_when_kaeufer_not_found() throws Exception {
+        // Given
+        when(kaeuferService.getKaeufer(1L)).thenReturn(Optional.empty());
+
+        // When & Then
+        mockMvc.perform(get("/kaeufer/1/edit")
+                .accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(view().name("kaeufer/index"));
+    }
+
+    @Test
+    @WithMockUser
     void create_with_valid_data_should_save_kaeufer() throws Exception {
         // Given
         var kaeufer = createTestKaeufer();
@@ -205,5 +269,19 @@ class KaeuferControllerTest {
                 .andExpect(redirectedUrl("/kaeufer"));
 
         verify(kaeuferService).deleteKaeufer("testApiKey", 1L);
+    }
+
+    @Test
+    @WithMockUser
+    void index_with_no_kaeufer_should_show_empty_list() throws Exception {
+        // Given
+        when(kaeuferService.getAll()).thenReturn(Collections.emptyList());
+
+        // When & Then
+        mockMvc.perform(get("/kaeufer")
+                .accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(view().name("kaeufer/index"))
+                .andExpect(model().attribute("kaeuferList", Collections.emptyList()));
     }
 } 
