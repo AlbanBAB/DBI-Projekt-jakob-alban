@@ -12,7 +12,8 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
           crossorigin="anonymous"/>
-    <!-- Custom Styles für Footer -->
+    <!-- Eigenes CSS -->
+    <link rel="stylesheet" th:href="@{/css/custom.css}"/>
 </head>
 
 <body>
@@ -23,11 +24,11 @@
             <div class="col-md-8 mb-3">
                 <h5>Verwaltung</h5>
                 <nav>
-                    <a href="autos/index.html"><i class="bi bi-chevron-right"></i> Autos</a>
-                    <a href="garagen/index.html"><i class="bi bi-chevron-right"></i> Garagen</a>
-                    <a href="kaeufer/index.html"><i class="bi bi-chevron-right"></i> Käufer</a>
-                    <a href="mitarbeiter/index.html"><i class="bi bi-chevron-right"></i> Mitarbeiter</a>
-                    <a href="vertraege/index.html"><i class="bi bi-chevron-right"></i> Verträge</a>
+                    <a th:href="@{/autos}"><i class="bi bi-chevron-right"></i> Autos</a>
+                    <a th:href="@{/garagen}"><i class="bi bi-chevron-right"></i> Garagen</a>
+                    <a th:href="@{/kaeufer}"><i class="bi bi-chevron-right"></i> Käufer</a>
+                    <a th:href="@{/mitarbeiter}"><i class="bi bi-chevron-right"></i> Mitarbeiter</a>
+                    <a th:href="@{/vertraege}"><i class="bi bi-chevron-right"></i> Verträge</a>
                 </nav>
             </div>
 
@@ -44,10 +45,10 @@
         <div class="row">
             <div class="col-12 text-center">
                 <!-- Social Icons in einer Zeile -->
-                <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
-                <a href="#" class="social-icon"><i class="bi bi-twitter"></i></a>
-                <a href="#" class="social-icon"><i class="bi bi-linkedin"></i></a>
-                <a href="#" class="social-icon"><i class="bi bi-instagram"></i></a>
+                <a href="https://facebook.com" class="social-icon"><i class="bi bi-facebook"></i></a>
+                <a href="https://x.com" class="social-icon"><i class="bi bi-twitter"></i></a>
+                <a href="https://linkedin.com" class="social-icon"><i class="bi bi-linkedin"></i></a>
+                <a href="https://instagram.com" class="social-icon"><i class="bi bi-instagram"></i></a>
             </div>
         </div>
     </div>
