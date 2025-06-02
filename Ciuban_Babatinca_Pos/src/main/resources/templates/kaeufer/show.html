@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+    <title>Käufer anzeigen – Verwaltung</title>
+    
+    <!-- Bootstrap 4 CSS (ohne integrity-Attribute) -->
+    <link rel="stylesheet"
+          href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+          crossorigin="anonymous"/>
+          
+    <!-- Bootstrap Icons (ohne integrity-Attribute) -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
+          crossorigin="anonymous"/>
+</head>
+<body>
+<!-- Header‐Fragment einbinden -->
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container mt-4">
+    <h1>Käufer anzeigen</h1>
+    <div class="card mt-3">
+        <div class="card-header">Details für Käufer</div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">ID</dt>
+                <dd class="col-sm-9" th:text="${kaeufer.id}">1</dd>
+
+                <dt class="col-sm-3">Vorname</dt>
+                <dd class="col-sm-9" th:text="${kaeufer.vorname}">Max</dd>
+
+                <dt class="col-sm-3">Nachname</dt>
+                <dd class="col-sm-9" th:text="${kaeufer.nachname}">Mustermann</dd>
+
+                <dt class="col-sm-3">Telefonnummer</dt>
+                <dd class="col-sm-9" th:text="${kaeufer.telefonnummer}">0123/456789</dd>
+
+                <dt class="col-sm-3">E-Mail</dt>
+                <dd class="col-sm-9" th:text="${kaeufer.email}">max@example.com</dd>
+            </dl>
+        </div>
+        <div class="card-footer">
+            <a th:href="@{/kaeufer}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Zurück zur Liste
+            </a>
+            <a th:href="@{|/kaeufer/${kaeufer.id}/edit|}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Bearbeiten
+            </a>
+            <form th:action="@{|/kaeufer/delete/${kaeufer.id}|}" method="post" style="display:inline-block;">
+                <input type="hidden" name="_method" value="delete"/>
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Möchten Sie diesen Käufer wirklich löschen?');">
+                    <i class="bi bi-trash"></i> Löschen
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Footer‐Fragment einbinden -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<!-- Bootstrap 4 JS + Dependencies -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" crossorigin="anonymous"></script>
+</body>
+</html>

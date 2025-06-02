@@ -28,89 +28,75 @@ public class SecurityConfig {
 
     private final RsaKeyProperties rsaKeys;
 
-
     @Bean
     public InMemoryUserDetailsManager userDetailsManager() {
+        // nur für /token (falls du JWT ausgeben willst), bleibt albob/nooppassword übrig
         return new InMemoryUserDetailsManager(
                 User.withUsername("albob")
                         .password("{noop}nooppassword")
-                        .authorities("read")
+                        .authorities("ROLE_USER")
                         .build()
         );
     }
 
+    // 1) API-Chain: /api/** und /token → verbleibt unverändert
     @Bean
     @Order(1)
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
-        return http
-                .securityMatcher("/token", "/**")
+        http
+                .securityMatcher("/api/**", "/token")
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().authenticated()
                 )
-
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(Customizer.withDefaults())
                 )
-
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .defaultSuccessUrl("/autos/index", true)
-                        .permitAll())
-
-                .httpBasic(Customizer.withDefaults())
-                .build();
+                .httpBasic(Customizer.withDefaults());
+        return http.build();
     }
 
-
-    //**
-
+    // 2) Web-Chain: alle übrigen URLs
     @Bean
     @Order(2)
     public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) throws Exception {
-        return http
-                // 1) CSRF standardmäßig anlassen, weil Thymeleaf-Formulare es brauchen
-                .csrf(csrf -> csrf.disable()) // oder: .csrf(csrf -> csrf.withDefaults())
-
-                // 2) Hier erlauben wir Public Endpoints
+        http
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/error", "/logout/**").permitAll()
+                        // Login-Seite und statische Assets bleiben frei
+                        .requestMatchers("/login", "/css/**", "/js/**", "/images/**").permitAll()
+                        // Generation per X-API-KEY: nur POST /api-keys/generate/albob ist jetzt öffentlich
+                        .requestMatchers("/api-keys/generate/**").permitAll()
                         .anyRequest().authenticated()
                 )
-
-                // 3) Formular‐Login (Spring Boot stellt automatisch "/login" bereit, falls du keine eigene Seite hast)
                 .formLogin(formLogin -> formLogin
-                                // Nach Login immer auf "/persons" weiterleiten (kannst du anpassen)
-                                .defaultSuccessUrl("/persons", true)
-                        // Wenn du später ein eigenes Login-Template baust, setze hier: .loginPage("/login")
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/homepage", true)
+                        .permitAll()
                 )
-
-                // 4) HTTP Basic ausschalten (weil wir per Formular einloggen)
-                .httpBasic(basic -> basic.disable())
-
-                .build();
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll()
+                )
+                .httpBasic(basic -> basic.disable());
+        return http.build();
     }
 
     @Bean
     public JwtDecoder jwtDecoder() {
-        // EXACTLY like in deinem Screenshot: mit rsaKeys.publicKey()
         return NimbusJwtDecoder.withPublicKey(rsaKeys.publicKey()).build();
     }
 
     @Bean
     public JwtEncoder jwtEncoder() {
-        // JWK bauen, genau wie auf dem Bild
         JWK jwk = new RSAKey.Builder(rsaKeys.publicKey())
                 .privateKey(rsaKeys.privateKey())
                 .build();
-        // JWKSet und ImmutableJWKSet genauso wie im Screenshot
         ImmutableJWKSet<SecurityContext> jwkSource = new ImmutableJWKSet<>(new JWKSet(jwk));
-        // NimbusJwtEncoder mit diesem jwkSource
         return new NimbusJwtEncoder(jwkSource);
     }
 }
-

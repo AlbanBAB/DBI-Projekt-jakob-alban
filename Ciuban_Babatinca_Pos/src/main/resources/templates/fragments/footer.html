@@ -1,46 +1,39 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <!-- (Optional) Hier könnten globale Footer‐Styles stehen -->
-    <style>
-        .footer {
-            background: #1E3C72;
-            color: #ffffff;
-            padding: 2rem 0;
-        }
-        .footer a {
-            color: #FFD700;
-            text-decoration: none;
-            margin: 0 0.75rem;
-        }
-        .footer a:hover {
-            text-decoration: underline;
-        }
-        .footer .social-icon {
-            font-size: 1.25rem;
-            margin-right: 0.5rem;
-            color: #ffffff;
-        }
-    </style>
+    <!-- Footer‐Fragment: Nur <footer> plus benötigte Styles -->
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+    <link rel="stylesheet"
+          href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+          crossorigin="anonymous"/>
+
+    <!-- Bootstrap Icons (ohne integrity‐Attribute) -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
+          crossorigin="anonymous"/>
+    <!-- Custom Styles für Footer -->
 </head>
+
 <body>
-<footer th:fragment="footer" class="footer mt-5">
+<footer class="footer mt-5">
     <div class="container">
         <div class="row align-items-center">
             <!-- Spalte 1: Horizontale Links -->
             <div class="col-md-8 mb-3">
                 <h5>Verwaltung</h5>
                 <nav>
-                    <a th:href="@{/autos}"><i class="bi bi-chevron-right"></i> Autos</a>
-                    <a th:href="@{/garagen}"><i class="bi bi-chevron-right"></i> Garagen</a>
-                    <a th:href="@{/kaeufer}"><i class="bi bi-chevron-right"></i> Käufer</a>
-                    <a th:href="@{/mitarbeiter}"><i class="bi bi-chevron-right"></i> Mitarbeiter</a>
-                    <a th:href="@{/vertraege}"><i class="bi bi-chevron-right"></i> Verträge</a>
+                    <a href="autos/index.html"><i class="bi bi-chevron-right"></i> Autos</a>
+                    <a href="garagen/index.html"><i class="bi bi-chevron-right"></i> Garagen</a>
+                    <a href="kaeufer/index.html"><i class="bi bi-chevron-right"></i> Käufer</a>
+                    <a href="mitarbeiter/index.html"><i class="bi bi-chevron-right"></i> Mitarbeiter</a>
+                    <a href="vertraege/index.html"><i class="bi bi-chevron-right"></i> Verträge</a>
                 </nav>
             </div>
-            <!-- Spalte 2: Kontakt/Copyright -->
+
+            <!-- Spalte 2: Kontakt / Copyright -->
             <div class="col-md-4 text-md-right">
-                <p class="mb-1">© 2025 POS-Verwaltung</p>
+                <p class="mb-1">© 2025 POS Verwaltung</p>
                 <p class="mb-0">
                     Tel: +43 1 234 5678<br/>
                     <a href="mailto:info@posverwaltung.at">info@posverwaltung.at</a>

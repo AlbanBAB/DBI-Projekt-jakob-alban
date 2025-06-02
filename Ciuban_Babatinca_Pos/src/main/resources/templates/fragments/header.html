@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <!-- (Optional) Hier könnten globale <meta>‐ oder CSS‐Einbindungen stehen -->
     <!-- In der Regel reichen die CSS‐Links direkt in den einzelnen Templates -->
     <link rel="stylesheet"
           href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
@@ -12,23 +11,6 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
           crossorigin="anonymous"/>
 
-    <style>
-        /* Header‐Gradient */
-        .navbar-custom {
-            background: linear-gradient(90deg, #1E3C72 0%, #2A5298 100%);
-        }
-        .navbar-custom .navbar-brand,
-        .navbar-custom .nav-link {
-            color: #ffffff !important;
-        }
-        .navbar-custom .nav-link:hover {
-            color: #FFD700 !important;
-            text-decoration: underline;
-        }
-        .navbar-custom .navbar-toggler-icon {
-            filter: invert(1); /* Hamburger‐Icon in weiß */
-        }
-    </style>
 </head>
 <body>
 <header th:fragment="header">

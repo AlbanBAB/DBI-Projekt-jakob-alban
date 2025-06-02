@@ -14,97 +14,10 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
           crossorigin="anonymous"/>
-          
-    <style>
-        .navbar-light {
-            background-color: #ffffff;
-            box-shadow: 0 2px 4px rgba(0,0,0,.08);
-        }
-        
-        .card {
-            border: none;
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,.04);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 12px rgba(0,0,0,.08);
-        }
-        
-        .btn-fresh-primary {
-            background-color: #4361ee;
-            border-color: #4361ee;
-            color: white;
-        }
-        
-        .btn-fresh-primary:hover {
-            background-color: #3a53d3;
-            border-color: #3a53d3;
-            color: white;
-        }
-        
-        .btn-fresh-secondary {
-            background-color: #4f5d75;
-            border-color: #4f5d75;
-            color: white;
-        }
-        
-        .btn-fresh-secondary:hover {
-            background-color: #404b5f;
-            border-color: #404b5f;
-            color: white;
-        }
-        
-        .card-stats {
-            min-height: 150px;
-        }
-        
-        .stats-number {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #4361ee;
-        }
-        
-        .bg-light-custom {
-            background-color: #f8f9fa;
-        }
-    </style>
+
 </head>
 <body class="bg-light-custom">
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light">
-        <div class="container">
-            <a class="navbar-brand" th:href="@{/}">
-                <i class="bi bi-car-front text-primary"></i> Auto-Verwaltung
-            </a>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" 
-                    data-target="#navbarNav" aria-controls="navbarNav" 
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav mr-auto">
-                    <li class="nav-item active">
-                        <a class="nav-link" th:href="@{/}">
-                            <i class="bi bi-house"></i> Home
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/autos}">
-                            <i class="bi bi-car-front"></i> Autos
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/mitarbeiter}">
-                            <i class="bi bi-people"></i> Mitarbeiter
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+<div th:replace="fragments/header :: header"></div>
 
     <!-- Main Content -->
     <div class="container mt-4">
@@ -193,11 +106,7 @@
     </div>
 
     <!-- Footer -->
-    <footer class="footer mt-5 py-3">
-        <div class="container text-center">
-            <span class="text-muted">© 2024 Auto-Verwaltung</span>
-        </div>
-    </footer>
+<div th:replace="fragments/footer :: footer"></div>
 
     <!-- Bootstrap 4 JS + Dependencies -->
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>

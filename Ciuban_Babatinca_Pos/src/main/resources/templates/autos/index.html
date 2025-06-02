@@ -15,11 +15,12 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
           crossorigin="anonymous"/>
 
-    <!-- Falls du ein eigenes CSS hast -->
+    <!-- Eigenes CSS für .navbar-custom, Farben etc. -->
     <link rel="stylesheet" th:href="@{/css/custom.css}"/>
+
 </head>
 <body>
-<!-- Header‐Fragment einbinden -->
+<!-- Header-Fragment einbinden -->
 <div th:replace="fragments/header :: header"></div>
 
 <!-- Hauptinhalt -->
@@ -70,7 +71,7 @@
     </table>
 </div>
 
-<!-- Footer‐Fragment einbinden -->
+<!-- Footer-Fragment einbinden -->
 <div th:replace="fragments/footer :: footer"></div>
 
 <!-- Bootstrap 4 JS + Dependencies -->

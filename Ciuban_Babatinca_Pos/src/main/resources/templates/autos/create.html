@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
     <title>Neues Auto erstellen – Verwaltung</title>
 
-    <!-- Bootstrap 4 CSS (ohne integrity‐Attribute) -->
+    <!-- Bootstrap 4 CSS (ohne integrity-Attribute) -->
     <link rel="stylesheet"
           href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
           crossorigin="anonymous"/>
 
-    <!-- Bootstrap Icons (ohne integrity‐Attribute) -->
+    <!-- Bootstrap Icons (ohne integrity-Attribute) -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
           crossorigin="anonymous"/>
@@ -26,56 +26,64 @@
     <h1>Neues Auto erstellen</h1>
 
     <form th:action="@{/autos}" th:object="${newAuto}" method="post">
+
         <!-- Ebene 1: Kennzeichen, Farbe, Vorbesitzer -->
         <div class="form-row">
             <div class="form-group col-md-4">
                 <label for="kennzeichen">Kennzeichen</label>
                 <input type="text" th:field="*{kennzeichen}"
                        class="form-control" id="kennzeichen" placeholder="z. B. AB-1234"/>
-                <div th:if="${#fields.hasErrors('kennzeichen')}" th:errors="*{kennzeichen}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('kennzeichen')}"
+                     th:errors="*{kennzeichen}" class="text-danger"></div>
             </div>
             <div class="form-group col-md-4">
                 <label for="farbe">Farbe</label>
                 <input type="text" th:field="*{farbe}"
                        class="form-control" id="farbe" placeholder="z. B. Blau"/>
-                <div th:if="${#fields.hasErrors('farbe')}" th:errors="*{farbe}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('farbe')}"
+                     th:errors="*{farbe}" class="text-danger"></div>
             </div>
             <div class="form-group col-md-4">
                 <label for="vorbesitzer">Vorbesitzer (Anzahl)</label>
                 <input type="number" th:field="*{vorbesitzer}"
                        class="form-control" id="vorbesitzer" min="0" placeholder="z. B. 2"/>
-                <div th:if="${#fields.hasErrors('vorbesitzer')}" th:errors="*{vorbesitzer}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('vorbesitzer')}"
+                     th:errors="*{vorbesitzer}" class="text-danger"></div>
             </div>
         </div>
 
         <hr/>
 
-        <!-- Ebene 2: Modell‐Daten -->
+        <!-- Ebene 2: Modell-Daten -->
         <h5>Modell-Daten</h5>
         <div class="form-row">
             <div class="form-group col-md-3">
                 <label for="marke">Marke</label>
                 <input type="text" th:field="*{marke}"
                        class="form-control" id="marke" placeholder="z. B. Volkswagen"/>
-                <div th:if="${#fields.hasErrors('marke')}" th:errors="*{marke}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('marke')}"
+                     th:errors="*{marke}" class="text-danger"></div>
             </div>
             <div class="form-group col-md-3">
                 <label for="modell">Modell</label>
                 <input type="text" th:field="*{modell}"
                        class="form-control" id="modell" placeholder="z. B. Golf"/>
-                <div th:if="${#fields.hasErrors('modell')}" th:errors="*{modell}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('modell')}"
+                     th:errors="*{modell}" class="text-danger"></div>
             </div>
             <div class="form-group col-md-2">
                 <label for="leistung">Leistung (PS)</label>
                 <input type="number" th:field="*{leistung}"
                        class="form-control" id="leistung" min="0" placeholder="150"/>
-                <div th:if="${#fields.hasErrors('leistung')}" th:errors="*{leistung}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('leistung')}"
+                     th:errors="*{leistung}" class="text-danger"></div>
             </div>
             <div class="form-group col-md-2">
                 <label for="sitze">Sitze</label>
                 <input type="number" th:field="*{sitze}"
                        class="form-control" id="sitze" min="1" placeholder="5"/>
-                <div th:if="${#fields.hasErrors('sitze')}" th:errors="*{sitze}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('sitze')}"
+                     th:errors="*{sitze}" class="text-danger"></div>
             </div>
             <div class="form-group col-md-2">
                 <label for="karosserie">Karosserie</label>
@@ -85,7 +93,8 @@
                             th:value="${k}"
                             th:text="${k}"></option>
                 </select>
-                <div th:if="${#fields.hasErrors('karosserie')}" th:errors="*{karosserie}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('karosserie')}"
+                     th:errors="*{karosserie}" class="text-danger"></div>
             </div>
         </div>
 
@@ -98,7 +107,8 @@
                             th:value="${g}"
                             th:text="${g}"></option>
                 </select>
-                <div th:if="${#fields.hasErrors('getriebe')}" th:errors="*{getriebe}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('getriebe')}"
+                     th:errors="*{getriebe}" class="text-danger"></div>
             </div>
             <div class="form-group col-md-3">
                 <label for="besitzerId">Besitzer (Käufer)</label>
@@ -108,7 +118,8 @@
                             th:value="${p.id.id()}"
                             th:text="${p.vorname + ' ' + p.nachname}"></option>
                 </select>
-                <div th:if="${#fields.hasErrors('besitzerId')}" th:errors="*{besitzerId}" class="text-danger"></div>
+                <div th:if="${#fields.hasErrors('besitzerId')}"
+                     th:errors="*{besitzerId}" class="text-danger"></div>
             </div>
         </div>
 

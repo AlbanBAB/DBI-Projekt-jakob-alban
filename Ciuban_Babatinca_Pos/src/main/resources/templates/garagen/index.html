@@ -9,24 +9,14 @@
           href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
           integrity="sha384-M+5s9uGpvrmtCc5K0OwPIZVZZmkUIt3eQj8sF5d5OevbP6On6//coC68hG4/jnI2"
           crossorigin="anonymous"/>
+          
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.4.0/font/bootstrap-icons.min.css"
+          crossorigin="anonymous"/>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <a class="navbar-brand" th:href="@{/}">Verwaltung</a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav">
-            <li class="nav-item"><a class="nav-link" th:href="@{/autos}">Autos</a></li>
-            <li class="nav-item active"><a class="nav-link" th:href="@{/garagen}">Garagen</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/kaeufer}">Käufer</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/mitarbeiter}">Mitarbeiter</a></li>
-            <li class="nav-item"><a class="nav-link" th:href="@{/vertraege}">Verträge</a></li>
-        </ul>
-    </div>
-</nav>
+
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
