@@ -89,7 +89,7 @@ class AutoControllerTest {
         mockMvc.perform(get("/autos")
                 .accept(MediaType.TEXT_HTML))
                 .andExpect(status().isOk())
-                .andExpect(view().name("autos/show"))
+                .andExpect(view().name("autos/index"))
                 .andExpect(model().attribute("auto", auto));
     }
 
