@@ -71,7 +71,7 @@ class MitarbeiterControllerTest {
 
     @Test
     @WithMockUser
-    void index_with_single_mitarbeiter_should_redirect_to_show() throws Exception {
+    void index_with_single_mitarbeiter_should_show_in_list() throws Exception {
         // Given
         var mitarbeiter = createTestMitarbeiter();
         when(mitarbeiterService.getAll()).thenReturn(List.of(mitarbeiter));
@@ -80,8 +80,8 @@ class MitarbeiterControllerTest {
         mockMvc.perform(get("/mitarbeiter")
                 .accept(MediaType.TEXT_HTML))
                 .andExpect(status().isOk())
-                .andExpect(view().name("mitarbeiter/show"))
-                .andExpect(model().attribute("mitarbeiter", mitarbeiter));
+                .andExpect(view().name("mitarbeiter/index"))
+                .andExpect(model().attribute("mitarbeiterList", List.of(mitarbeiter)));
     }
 
     @Test
@@ -115,15 +115,15 @@ class MitarbeiterControllerTest {
 
     @Test
     @WithMockUser
-    void show_with_invalid_id_should_return_to_index() throws Exception {
+    void show_with_invalid_id_should_redirect_to_index() throws Exception {
         // Given
         when(mitarbeiterService.getMitarbeiter(99L)).thenReturn(Optional.empty());
 
         // When & Then
         mockMvc.perform(get("/mitarbeiter/99")
                 .accept(MediaType.TEXT_HTML))
-                .andExpect(status().isOk())
-                .andExpect(view().name("mitarbeiter/index"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/mitarbeiter"));
     }
 
     @Test
@@ -142,10 +142,10 @@ class MitarbeiterControllerTest {
     void create_with_valid_data_should_save_mitarbeiter() throws Exception {
         // Given
         var mitarbeiter = createTestMitarbeiter();
-        when(mitarbeiterService.createMitarbeiter(eq("testApiKey"), any())).thenReturn(mitarbeiter);
+        when(mitarbeiterService.createMitarbeiter(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(mitarbeiter);
 
         // When & Then
-        mockMvc.perform(post("/mitarbeiter/new")
+        mockMvc.perform(post("/mitarbeiter")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .header("X-API-KEY", "testApiKey")
@@ -157,14 +157,14 @@ class MitarbeiterControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/mitarbeiter"));
 
-        verify(mitarbeiterService).createMitarbeiter(eq("testApiKey"), any());
+        verify(mitarbeiterService).createMitarbeiter(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
     @WithMockUser
     void create_with_invalid_data_should_show_form_again() throws Exception {
         // When & Then
-        mockMvc.perform(post("/mitarbeiter/new")
+        mockMvc.perform(post("/mitarbeiter")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .header("X-API-KEY", "testApiKey")
@@ -197,22 +197,22 @@ class MitarbeiterControllerTest {
     void update_with_valid_data_should_modify_mitarbeiter() throws Exception {
         // Given
         var mitarbeiter = createTestMitarbeiter();
-        when(mitarbeiterService.updateMitarbeiterTel(eq("testApiKey"), any())).thenReturn(mitarbeiter);
-        when(mitarbeiterService.updateMitarbeiterEmail(eq("testApiKey"), any())).thenReturn(mitarbeiter);
+        when(mitarbeiterService.updateMitarbeiterTel(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(mitarbeiter);
+        when(mitarbeiterService.updateMitarbeiterEmail(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(mitarbeiter);
 
         // When & Then
         mockMvc.perform(post("/mitarbeiter/1")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header("X-API-KEY", "testApiKey")
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")
                 .param("id", "1")
                 .param("telefonnummer", "+43987654321")
                 .param("email", "max.new@example.com"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/mitarbeiter/1"));
 
-        verify(mitarbeiterService).updateMitarbeiterTel(eq("testApiKey"), any());
-        verify(mitarbeiterService).updateMitarbeiterEmail(eq("testApiKey"), any());
+        verify(mitarbeiterService).updateMitarbeiterTel(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
+        verify(mitarbeiterService).updateMitarbeiterEmail(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
@@ -238,15 +238,15 @@ class MitarbeiterControllerTest {
     @WithMockUser
     void delete_should_remove_mitarbeiter() throws Exception {
         // Given
-        doNothing().when(mitarbeiterService).deleteMitarbeiter("testApiKey", 1L);
+        doNothing().when(mitarbeiterService).deleteMitarbeiter("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
 
         // When & Then
-        mockMvc.perform(delete("/mitarbeiter/delete/1")
+        mockMvc.perform(post("/mitarbeiter/delete/1")
                 .with(csrf())
                 .header("X-API-KEY", "testApiKey"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/mitarbeiter"));
 
-        verify(mitarbeiterService).deleteMitarbeiter("testApiKey", 1L);
+        verify(mitarbeiterService).deleteMitarbeiter("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
     }
 } 

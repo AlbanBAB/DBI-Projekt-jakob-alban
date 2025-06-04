@@ -5,6 +5,9 @@ import com.example.ciuban_babatinca_pos.service.AutoService;
 import com.example.ciuban_babatinca_pos.service.KaeuferService;
 import com.example.ciuban_babatinca_pos.service.MitarbeiterService;
 import com.example.ciuban_babatinca_pos.service.VertragService;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import com.example.ciuban_babatinca_pos.springsecurity.SecurityConfig;
+import com.example.ciuban_babatinca_pos.springsecurity.TokenService;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -45,6 +48,15 @@ class VertragControllerTest {
 
     @MockitoBean
     private MitarbeiterService mitarbeiterService;
+
+    @MockitoBean
+    private SecurityConfig securityConfig;
+
+    @MockitoBean
+    private TokenService tokenService;
+
+    @MockitoBean
+    private ApiKeyService apiKeyService;
 
     private Vertrag createTestVertrag() {
         // Create Auto
@@ -114,7 +126,7 @@ class VertragControllerTest {
 
     @Test
     @WithMockUser
-    void index_with_single_vertrag_should_redirect_to_show() throws Exception {
+    void index_with_single_vertrag_should_show_in_list() throws Exception {
         // Given
         var vertrag = createTestVertrag();
         when(vertragService.getAll()).thenReturn(List.of(vertrag));
@@ -123,8 +135,8 @@ class VertragControllerTest {
         mockMvc.perform(get("/vertraege")
                 .accept(MediaType.TEXT_HTML))
                 .andExpect(status().isOk())
-                .andExpect(view().name("vertraege/show"))
-                .andExpect(model().attribute("vertrag", vertrag));
+                .andExpect(view().name("vertraege/index"))
+                .andExpect(model().attribute("vertraege", List.of(vertrag)));
     }
 
     @Test
@@ -158,15 +170,15 @@ class VertragControllerTest {
 
     @Test
     @WithMockUser
-    void show_with_invalid_id_should_return_to_index() throws Exception {
+    void show_with_invalid_id_should_redirect_to_index() throws Exception {
         // Given
         when(vertragService.getVertrag(99L)).thenReturn(Optional.empty());
 
         // When & Then
         mockMvc.perform(get("/vertraege/99")
                 .accept(MediaType.TEXT_HTML))
-                .andExpect(status().isOk())
-                .andExpect(view().name("vertraege/index"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/vertraege"));
     }
 
     @Test
@@ -194,20 +206,21 @@ class VertragControllerTest {
     void create_with_valid_data_should_save_vertrag() throws Exception {
         // Given
         var vertrag = createTestVertrag();
-        when(vertragService.createVertrag(eq("testApiKey"), any())).thenReturn(vertrag);
+        when(apiKeyService.validateApiKey("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")).thenReturn(Optional.of("GLOBAL_USER"));
+        when(vertragService.createVertrag(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(vertrag);
 
         // When & Then
-        mockMvc.perform(post("/vertraege/new")
+        mockMvc.perform(post("/vertraege")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header("X-API-KEY", "testApiKey")
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")
                 .param("autoId", "1")
                 .param("kaeuferId", "1")
                 .param("verkaeuferId", "2"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/vertraege"));
 
-        verify(vertragService).createVertrag(eq("testApiKey"), any());
+        verify(vertragService).createVertrag(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
@@ -220,7 +233,7 @@ class VertragControllerTest {
         when(mitarbeiterService.getAll()).thenReturn(List.of(vertrag.getVerkaeufer()));
 
         // When & Then
-        mockMvc.perform(post("/vertraege/new")
+        mockMvc.perform(post("/vertraege")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .header("X-API-KEY", "testApiKey")
@@ -263,22 +276,22 @@ class VertragControllerTest {
     void update_with_valid_data_should_modify_vertrag() throws Exception {
         // Given
         var vertrag = createTestVertrag();
-        when(vertragService.updateVertragAuto(eq("testApiKey"), any())).thenReturn(vertrag);
-        when(vertragService.updateVertragKaeufer(eq("testApiKey"), any())).thenReturn(vertrag);
+        when(vertragService.updateVertragAuto(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(vertrag);
+        when(vertragService.updateVertragKaeufer(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(vertrag);
 
         // When & Then
         mockMvc.perform(post("/vertraege/1")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header("X-API-KEY", "testApiKey")
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")
                 .param("id", "1")
                 .param("autoId", "2")
                 .param("kaeuferId", "2"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/vertraege/1"));
 
-        verify(vertragService).updateVertragAuto(eq("testApiKey"), any());
-        verify(vertragService).updateVertragKaeufer(eq("testApiKey"), any());
+        verify(vertragService).updateVertragAuto(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
+        verify(vertragService).updateVertragKaeufer(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
@@ -313,15 +326,15 @@ class VertragControllerTest {
     @WithMockUser
     void delete_should_remove_vertrag() throws Exception {
         // Given
-        doNothing().when(vertragService).deleteVertrag("testApiKey", 1L);
+        doNothing().when(vertragService).deleteVertrag("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
 
         // When & Then
-        mockMvc.perform(delete("/vertraege/delete/1")
+        mockMvc.perform(post("/vertraege/delete/1")
                 .with(csrf())
-                .header("X-API-KEY", "testApiKey"))
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/vertraege"));
 
-        verify(vertragService).deleteVertrag("testApiKey", 1L);
+        verify(vertragService).deleteVertrag("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
     }
 } 

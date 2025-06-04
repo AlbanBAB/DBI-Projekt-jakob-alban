@@ -3,6 +3,9 @@ package com.example.ciuban_babatinca_pos.presentation.www;
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.service.GarageService;
 import com.example.ciuban_babatinca_pos.service.MitarbeiterService;
+import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import com.example.ciuban_babatinca_pos.springsecurity.SecurityConfig;
+import com.example.ciuban_babatinca_pos.springsecurity.TokenService;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -36,6 +39,15 @@ class GarageControllerTest {
 
     @MockitoBean
     private MitarbeiterService mitarbeiterService;
+
+    @MockitoBean
+    private SecurityConfig securityConfig;
+
+    @MockitoBean
+    private TokenService tokenService;
+
+    @MockitoBean
+    private ApiKeyService apiKeyService;
 
     private Garage createTestGarage() {
         var bezeichnung = "Testgarage";
@@ -121,15 +133,15 @@ class GarageControllerTest {
 
     @Test
     @WithMockUser
-    void show_with_invalid_id_should_return_to_index() throws Exception {
+    void show_with_invalid_id_should_redirect_to_index() throws Exception {
         // Given
         when(garageService.getGarage(99L)).thenReturn(Optional.empty());
 
         // When & Then
         mockMvc.perform(get("/garagen/99")
                 .accept(MediaType.TEXT_HTML))
-                .andExpect(status().isOk())
-                .andExpect(view().name("garagen/index"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/garagen"));
     }
 
     @Test
@@ -153,13 +165,13 @@ class GarageControllerTest {
     void create_with_valid_data_should_save_garage() throws Exception {
         // Given
         var garage = createTestGarage();
-        when(garageService.createGarage(eq("testApiKey"), any())).thenReturn(garage);
+        when(garageService.createGarage(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(garage);
 
         // When & Then
-        mockMvc.perform(post("/garagen/new")
+        mockMvc.perform(post("/garagen")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header("X-API-KEY", "testApiKey")
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")
                 .param("bezeichnung", "Testgarage")
                 .param("plaetze", "50")
                 .param("strasse", "Teststrasse")
@@ -170,7 +182,7 @@ class GarageControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/garagen"));
 
-        verify(garageService).createGarage(eq("testApiKey"), any());
+        verify(garageService).createGarage(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
@@ -181,7 +193,7 @@ class GarageControllerTest {
         when(mitarbeiterService.getAll()).thenReturn(List.of(mitarbeiter));
 
         // When & Then
-        mockMvc.perform(post("/garagen/new")
+        mockMvc.perform(post("/garagen")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .header("X-API-KEY", "testApiKey")
@@ -218,19 +230,20 @@ class GarageControllerTest {
     void update_with_valid_data_should_modify_garage() throws Exception {
         // Given
         var garage = createTestGarage();
-        when(garageService.updateGaragemitarbeiter(eq("testApiKey"), any())).thenReturn(garage);
+        when(apiKeyService.validateApiKey("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")).thenReturn(Optional.of("GLOBAL_USER"));
+        when(garageService.updateGaragemitarbeiter(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(garage);
 
         // When & Then
         mockMvc.perform(post("/garagen/1")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header("X-API-KEY", "testApiKey")
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")
                 .param("id", "1")
                 .param("aufsichtId", "2"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/garagen/1"));
 
-        verify(garageService).updateGaragemitarbeiter(eq("testApiKey"), any());
+        verify(garageService).updateGaragemitarbeiter(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
@@ -259,15 +272,16 @@ class GarageControllerTest {
     @WithMockUser
     void delete_should_remove_garage() throws Exception {
         // Given
-        doNothing().when(garageService).deleteGarage("testApiKey", 1L);
+        when(apiKeyService.validateApiKey("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")).thenReturn(Optional.of("GLOBAL_USER"));
+        doNothing().when(garageService).deleteGarage("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
 
         // When & Then
-        mockMvc.perform(delete("/garagen/delete/1")
+        mockMvc.perform(post("/garagen/delete/1")
                 .with(csrf())
-                .header("X-API-KEY", "testApiKey"))
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/garagen"));
 
-        verify(garageService).deleteGarage("testApiKey", 1L);
+        verify(garageService).deleteGarage("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
     }
 } 

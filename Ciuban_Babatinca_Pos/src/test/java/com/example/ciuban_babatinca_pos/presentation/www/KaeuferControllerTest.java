@@ -62,13 +62,14 @@ class KaeuferControllerTest {
     void update_with_valid_data_should_modify_kaeufer() throws Exception {
         // Given
         var kaeufer = createTestKaeufer();
-        when(kaeuferService.updateKaeuferAdresse(eq("testApiKey"), any())).thenReturn(kaeufer);
+        when(apiKeyService.validateApiKey("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")).thenReturn(Optional.of("GLOBAL_USER"));
+        when(kaeuferService.updateKaeuferAdresse(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(kaeufer);
 
         // When & Then
         mockMvc.perform(post("/kaeufer/1")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header("X-API-KEY", "testApiKey")
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")
                 .param("id", "1")
                 .param("strasse", "Spengergasse")
                 .param("hausnummer", "20")
@@ -77,7 +78,7 @@ class KaeuferControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/kaeufer/1"));
 
-        verify(kaeuferService).updateKaeuferAdresse(eq("testApiKey"), any());
+        verify(kaeuferService).updateKaeuferAdresse(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
@@ -126,7 +127,7 @@ class KaeuferControllerTest {
 
     @Test
     @WithMockUser
-    void index_with_single_kaeufer_should_redirect_to_show() throws Exception {
+    void index_with_single_kaeufer_should_show_in_list() throws Exception {
         // Given
         var kaeufer = createTestKaeufer();
         when(kaeuferService.getAll()).thenReturn(List.of(kaeufer));
@@ -135,8 +136,8 @@ class KaeuferControllerTest {
         mockMvc.perform(get("/kaeufer")
                 .accept(MediaType.TEXT_HTML))
                 .andExpect(status().isOk())
-                .andExpect(view().name("kaeufer/show"))
-                .andExpect(model().attribute("kaeufer", kaeufer));
+                .andExpect(view().name("kaeufer/index"))
+                .andExpect(model().attribute("kaeuferList", List.of(kaeufer)));
     }
 
     @Test
@@ -163,8 +164,8 @@ class KaeuferControllerTest {
         // When & Then
         mockMvc.perform(get("/kaeufer/1")
                 .accept(MediaType.TEXT_HTML))
-                .andExpect(status().isOk())
-                .andExpect(view().name("kaeufer/index"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/kaeufer"));
     }
 
     @Test
@@ -202,8 +203,8 @@ class KaeuferControllerTest {
         // When & Then
         mockMvc.perform(get("/kaeufer/1/edit")
                 .accept(MediaType.TEXT_HTML))
-                .andExpect(status().isOk())
-                .andExpect(view().name("kaeufer/index"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/kaeufer"));
     }
 
     @Test
@@ -211,13 +212,14 @@ class KaeuferControllerTest {
     void create_with_valid_data_should_save_kaeufer() throws Exception {
         // Given
         var kaeufer = createTestKaeufer();
-        when(kaeuferService.createKaeufer(eq("testApiKey"), any())).thenReturn(kaeufer);
+        when(apiKeyService.validateApiKey("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")).thenReturn(Optional.of("GLOBAL_USER"));
+        when(kaeuferService.createKaeufer(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(kaeufer);
 
         // When & Then
-        mockMvc.perform(post("/kaeufer/new")
+        mockMvc.perform(post("/kaeufer")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header("X-API-KEY", "testApiKey")
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")
                 .param("vorname", "Max")
                 .param("nachname", "Mustermann")
                 .param("telefonnummer", "+43123456789")
@@ -229,14 +231,14 @@ class KaeuferControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/kaeufer"));
 
-        verify(kaeuferService).createKaeufer(eq("testApiKey"), any());
+        verify(kaeuferService).createKaeufer(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
     @WithMockUser
     void create_with_invalid_data_should_show_form_again() throws Exception {
         // When & Then
-        mockMvc.perform(post("/kaeufer/new")
+        mockMvc.perform(post("/kaeufer")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .header("X-API-KEY", "testApiKey")
@@ -259,16 +261,17 @@ class KaeuferControllerTest {
     @WithMockUser
     void delete_should_remove_kaeufer() throws Exception {
         // Given
-        doNothing().when(kaeuferService).deleteKaeufer("testApiKey", 1L);
+        when(apiKeyService.validateApiKey("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")).thenReturn(Optional.of("GLOBAL_USER"));
+        doNothing().when(kaeuferService).deleteKaeufer("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
 
         // When & Then
-        mockMvc.perform(delete("/kaeufer/delete/1")
+        mockMvc.perform(post("/kaeufer/delete/1")
                 .with(csrf())
-                .header("X-API-KEY", "testApiKey"))
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/kaeufer"));
 
-        verify(kaeuferService).deleteKaeufer("testApiKey", 1L);
+        verify(kaeuferService).deleteKaeufer("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
     }
 
     @Test

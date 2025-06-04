@@ -90,12 +90,12 @@ class AutoControllerTest {
                 .accept(MediaType.TEXT_HTML))
                 .andExpect(status().isOk())
                 .andExpect(view().name("autos/index"))
-                .andExpect(model().attribute("auto", auto));
+                .andExpect(model().attribute("autos", List.of(auto)));
     }
 
     @Test
     @WithMockUser
-    void index_with_single_auto_should_redirect_to_show() throws Exception {
+    void index_with_single_auto_should_show_in_list() throws Exception {
         // Given
         var auto = createTestAuto();
         when(autoService.getAll()).thenReturn(List.of(auto));
@@ -104,8 +104,8 @@ class AutoControllerTest {
         mockMvc.perform(get("/autos")
                 .accept(MediaType.TEXT_HTML))
                 .andExpect(status().isOk())
-                .andExpect(view().name("autos/show"))
-                .andExpect(model().attribute("auto", auto));
+                .andExpect(view().name("autos/index"))
+                .andExpect(model().attribute("autos", List.of(auto)));
     }
 
     @Test
@@ -173,13 +173,14 @@ class AutoControllerTest {
     void create_with_valid_data_should_save_auto() throws Exception {
         // Given
         var auto = createTestAuto();
-        when(autoService.createAuto(eq("testApiKey"), any())).thenReturn(auto);
+        when(apiKeyService.validateApiKey("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")).thenReturn(Optional.of("GLOBAL_USER"));
+        when(autoService.createAuto(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(auto);
 
         // When & Then
-        mockMvc.perform(post("/autos/new")
+        mockMvc.perform(post("/autos")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header("X-API-KEY", "testApiKey")
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")
                 .param("kennzeichen", "W123AB")
                 .param("farbe", "Rot")
                 .param("vorbesitzer", "1")
@@ -193,14 +194,14 @@ class AutoControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/autos"));
 
-        verify(autoService).createAuto(eq("testApiKey"), any());
+        verify(autoService).createAuto(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
     @WithMockUser
     void create_with_invalid_data_should_show_form_again() throws Exception {
         // When & Then
-        mockMvc.perform(post("/autos/new")
+        mockMvc.perform(post("/autos")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .header("X-API-KEY", "testApiKey")
@@ -233,22 +234,23 @@ class AutoControllerTest {
     void update_with_valid_data_should_modify_auto() throws Exception {
         // Given
         var auto = createTestAuto();
-        when(autoService.updateAutoFarbe(eq("testApiKey"), any())).thenReturn(auto);
-        when(autoService.updateAutoVorbesitzer(eq("testApiKey"), any())).thenReturn(auto);
+        when(apiKeyService.validateApiKey("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")).thenReturn(Optional.of("GLOBAL_USER"));
+        when(autoService.updateAutoFarbe(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(auto);
+        when(autoService.updateAutoVorbesitzer(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any())).thenReturn(auto);
 
         // When & Then
         mockMvc.perform(post("/autos/1")
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header("X-API-KEY", "testApiKey")
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")
                 .param("id", "1")
                 .param("farbe", "Blau")
                 .param("vorbesitzer", "2"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/autos/1"));
 
-        verify(autoService).updateAutoFarbe(eq("testApiKey"), any());
-        verify(autoService).updateAutoVorbesitzer(eq("testApiKey"), any());
+        verify(autoService).updateAutoFarbe(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
+        verify(autoService).updateAutoVorbesitzer(eq("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"), any());
     }
 
     @Test
@@ -277,15 +279,16 @@ class AutoControllerTest {
     @WithMockUser
     void delete_should_remove_auto() throws Exception {
         // Given
-        doNothing().when(autoService).deleteAuto("testApiKey", 1L);
+        when(apiKeyService.validateApiKey("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67")).thenReturn(Optional.of("GLOBAL_USER"));
+        doNothing().when(autoService).deleteAuto("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
 
         // When & Then
-        mockMvc.perform(delete("/autos/delete/1")
+        mockMvc.perform(post("/autos/delete/1")
                 .with(csrf())
-                .header("X-API-KEY", "testApiKey"))
+                .header("X-API-KEY", "HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/autos"));
 
-        verify(autoService).deleteAuto("testApiKey", 1L);
+        verify(autoService).deleteAuto("HyjXVzs8WeESgU5RYnmk5n9qxLTstMSuXUKqB5eKjB67", 1L);
     }
 } 
