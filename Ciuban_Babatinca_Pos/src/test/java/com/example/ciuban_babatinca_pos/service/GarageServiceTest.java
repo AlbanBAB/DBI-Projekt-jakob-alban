@@ -6,6 +6,8 @@ import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.GarageRepository;
 import com.example.ciuban_babatinca_pos.persistence.MitarbeiterRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,10 +31,12 @@ class GarageServiceTest {
     private @Mock MitarbeiterRepository mitarbeiterRepository;
     private @Mock ApiKeyService apiKeyService;
     private GarageService garageService;
+    private MeterRegistry meterRegistry;
 
     @BeforeEach
     void setUp() {
-        garageService = new GarageService(garageRepository, mitarbeiterRepository, apiKeyService);
+        meterRegistry = new SimpleMeterRegistry();
+        garageService = new GarageService(garageRepository, mitarbeiterRepository, apiKeyService, meterRegistry);
     }
 
     @Test

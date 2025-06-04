@@ -4,6 +4,8 @@ import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.*;
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,10 +28,12 @@ class KaeuferServiceTest {
     private @Mock KaeuferRepository kaeuferRepository;
     private @Mock ApiKeyService apiKeyService;
     private KaeuferService kaeuferService;
+    private MeterRegistry meterRegistry;
 
     @BeforeEach
     void setUp() {
-        kaeuferService = new KaeuferService(kaeuferRepository, apiKeyService);
+        meterRegistry = new SimpleMeterRegistry();
+        kaeuferService = new KaeuferService(kaeuferRepository, apiKeyService, meterRegistry);
     }
 
     @Test

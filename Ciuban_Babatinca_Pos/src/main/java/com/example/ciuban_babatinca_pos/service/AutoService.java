@@ -8,6 +8,8 @@ import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
 import com.example.ciuban_babatinca_pos.persistence.AutoRepository;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.service.spi.ServiceException;
@@ -26,10 +28,13 @@ public class AutoService {
     private final KaeuferRepository kaeuferRepository;
     private final JavaTimeFactory javaTimeFactory;
     private final ApiKeyService apiKeyService;
+    private final MeterRegistry meterRegistry;
 
     @Transactional
     public Auto createAuto(String apiKey, AutoCreateCommand command) {
         validateApiKey(apiKey);
+
+        Timer.Sample sample = Timer.start(meterRegistry);
 
         try {
             Auto auto = new Auto();
@@ -47,51 +52,90 @@ public class AutoService {
                 auto.setBesitzer(null);
             }
 
-            return autoRepository.save(auto);
+            Auto savedAuto = autoRepository.save(auto);
+            meterRegistry.counter("auto.created.count").increment();
+            sample.stop(meterRegistry.timer("auto.create.timer"));
+            return savedAuto;
         } catch (Exception e) {
             throw new ServiceException("Fehler beim Speichern des Autos", e);
         }
     }
 
     public List<Auto> getAll() {
-        return autoRepository.findAll();
+
+        Timer.Sample sample = Timer.start(meterRegistry);
+        List<Auto> autos = autoRepository.findAll();
+        sample.stop(meterRegistry.timer("auto.getAll.timer"));
+        return autos;
     }
 
     public Optional<Auto> getAuto(Long autoId) {
-        return Optional.ofNullable(autoRepository.findById(new Auto.AutoId(autoId))
-                .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + autoId + " nicht gefunden")));
+        Timer.Sample sample = Timer.start(meterRegistry);
+        try {
+          Optional<Auto> auto  = Optional.ofNullable(autoRepository.findById(new Auto.AutoId(autoId))
+                    .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + autoId + " nicht gefunden")));
+              sample.stop(meterRegistry.timer("auto.get.timer"));
+              return auto;
+        }catch(Exception e){
+            meterRegistry.counter("auto.get.error.count").increment();
+            throw e;
+        }
+
     }
 
     @Transactional
     public Auto updateAutoFarbe(String apiKey, AutoUpdateFarbeCommand command) {
         validateApiKey(apiKey);
+        Timer.Sample sample = Timer.start(meterRegistry);
+        try {
+            Auto auto = autoRepository.findById(new Auto.AutoId(command.autoId()))
+                    .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + command.autoId() + " nicht gefunden"));
 
-        Auto auto = autoRepository.findById(new Auto.AutoId(command.autoId()))
-                .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + command.autoId() + " nicht gefunden"));
-
-        auto.setFarbe(command.farbe());
-        return autoRepository.save(auto);
+            auto.setFarbe(command.farbe());
+            Auto savedAuto = autoRepository.save(auto);
+            meterRegistry.counter("auto.updateFarbe.count").increment();
+            return savedAuto;
+        }catch(Exception e){
+            meterRegistry.counter("auto.updated.error.count").increment();
+            throw e;
+        }
     }
 
     @Transactional
     public Auto updateAutoVorbesitzer(String apiKey, AutoUpdateVorbesitzerCommand command) {
         validateApiKey(apiKey);
+        Timer.Sample sample = Timer.start(meterRegistry);
 
+        try{
         Auto auto = autoRepository.findById(new Auto.AutoId(command.autoId()))
                 .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + command.autoId() + " nicht gefunden"));
 
         auto.setVorbesitzer(command.vorbesitzer());
-        return autoRepository.save(auto);
+        Auto savedAuto = autoRepository.save(auto);
+        meterRegistry.counter("auto.updateVorbesitzer.count").increment();
+        return savedAuto;
+    }catch(Exception e){
+            meterRegistry.counter("auto.updateVorbesitzer.error.count").increment();
+            throw e;
+        }
     }
 
     @Transactional
     public void deleteAuto(String apiKey, Long id) {
         validateApiKey(apiKey);
 
-        Auto auto = autoRepository.findById(new Auto.AutoId(id))
-                .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + id + " nicht gefunden"));
+        Timer.Sample sample = Timer.start(meterRegistry);
 
-        autoRepository.delete(auto);
+        try {
+            Auto auto = autoRepository.findById(new Auto.AutoId(id))
+                    .orElseThrow(() -> new EntityNotFoundException("Auto mit ID " + id + " nicht gefunden"));
+
+            autoRepository.delete(auto);
+            meterRegistry.counter("auto.deleted.count").increment();
+        }catch(EntityNotFoundException e){
+            meterRegistry.counter("auto.delete.error.count").increment();
+            throw e;
+        }
     }
 
     private void validateApiKey(String apiKey) {

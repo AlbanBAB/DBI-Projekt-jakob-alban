@@ -9,6 +9,8 @@ import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
 import com.example.ciuban_babatinca_pos.persistence.PersonRepository;
 import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,10 +34,12 @@ class PersonServiceTest {
     private @Mock PersonRepository personRepository;
     private @Mock ApiKeyService apiKeyService;
     private PersonService personService;
+    private MeterRegistry meterRegistry;
 
     @BeforeEach
     void setUp() {
-        personService = new PersonService(personRepository, apiKeyService);
+        meterRegistry = new SimpleMeterRegistry();
+        personService = new PersonService(personRepository, apiKeyService,meterRegistry);
     }
 
     @Test

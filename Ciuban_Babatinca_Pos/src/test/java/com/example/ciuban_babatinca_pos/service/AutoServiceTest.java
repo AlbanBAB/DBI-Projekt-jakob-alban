@@ -6,6 +6,9 @@ import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
 import com.example.ciuban_babatinca_pos.persistence.AutoRepository;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import io.micrometer.core.instrument.Meter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,10 +35,12 @@ class AutoServiceTest {
     private @Mock KaeuferRepository kaeuferRepository;
     private @Mock ApiKeyService apiKeyService;
     private AutoService autoService;
+    private MeterRegistry meterRegistry;
 
     @BeforeEach
     void SetUp() {
-        autoService = new AutoService(autoRepository, kaeuferRepository, javaTimeFactory, apiKeyService);
+        meterRegistry = new SimpleMeterRegistry();
+        autoService = new AutoService(autoRepository, kaeuferRepository, javaTimeFactory, apiKeyService,meterRegistry);
     }
 
     @Test
