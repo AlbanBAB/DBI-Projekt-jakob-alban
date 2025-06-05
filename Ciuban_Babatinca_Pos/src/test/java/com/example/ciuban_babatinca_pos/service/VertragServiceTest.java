@@ -5,6 +5,8 @@ import com.example.ciuban_babatinca_pos.commands.VertragCommands.*;
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.*;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,10 +32,12 @@ class VertragServiceTest {
     private @Mock MitarbeiterRepository mitarbeiterRepository;
     private @Mock ApiKeyService apiKeyService;
     private VertragService vertragService;
+    private MeterRegistry meterRegistry;
 
     @BeforeEach
     void setUp() {
-        vertragService = new VertragService(vertragRepository, mitarbeiterRepository, kaeuferRepository, autoRepository, apiKeyService);
+        meterRegistry = new SimpleMeterRegistry();
+        vertragService = new VertragService(vertragRepository, mitarbeiterRepository, kaeuferRepository, autoRepository, apiKeyService,meterRegistry);
     }
 
     @Test

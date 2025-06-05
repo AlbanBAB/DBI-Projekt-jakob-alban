@@ -2,13 +2,12 @@ package com.example.ciuban_babatinca_pos.service;
 
 import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.KaeuferUpdateTelCommand;
 import com.example.ciuban_babatinca_pos.commands.PersonCommands.*;
-import com.example.ciuban_babatinca_pos.domain.Email;
-import com.example.ciuban_babatinca_pos.domain.Kaeufer;
-import com.example.ciuban_babatinca_pos.domain.Person;
-import com.example.ciuban_babatinca_pos.domain.Telefonnummer;
+import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.PersonRepository;
 import com.example.ciuban_babatinca_pos.foundation.JavaTimeFactory;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,10 +31,12 @@ class PersonServiceTest {
     private @Mock PersonRepository personRepository;
     private @Mock ApiKeyService apiKeyService;
     private PersonService personService;
+    private MeterRegistry meterRegistry;
 
     @BeforeEach
     void setUp() {
-        personService = new PersonService(personRepository, apiKeyService);
+        meterRegistry = new SimpleMeterRegistry();
+        personService = new PersonService(personRepository, apiKeyService,meterRegistry);
     }
 
     @Test
@@ -164,4 +165,21 @@ class PersonServiceTest {
         verify(personRepository, times(1)).delete(person);
     }
 
+    @Test
+    void can_get_person_by_id() {
+        var person = new Person();
+        when(personRepository.findById(any())).thenReturn(Optional.of(person));
+
+        var result = personService.getPerson(1L);
+
+        assertThat(result).isPresent();
+        assertThat(result.get()).isEqualTo(person);
+    }
+
+    @Test
+    void getPerson_should_throw_EntityNotFoundException_when_person_not_found() {
+        when(personRepository.findById(any())).thenReturn(Optional.empty());
+
+        assertThrows(EntityNotFoundException.class, () -> personService.getPerson(1L));
+    }
 }

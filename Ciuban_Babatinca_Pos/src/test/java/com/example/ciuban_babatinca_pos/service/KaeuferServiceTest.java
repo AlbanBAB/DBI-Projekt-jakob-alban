@@ -4,6 +4,8 @@ import com.example.ciuban_babatinca_pos.commands.KaeuferCommands.*;
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.KaeuferRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,10 +28,12 @@ class KaeuferServiceTest {
     private @Mock KaeuferRepository kaeuferRepository;
     private @Mock ApiKeyService apiKeyService;
     private KaeuferService kaeuferService;
+    private MeterRegistry meterRegistry;
 
     @BeforeEach
     void setUp() {
-        kaeuferService = new KaeuferService(kaeuferRepository, apiKeyService);
+        meterRegistry = new SimpleMeterRegistry();
+        kaeuferService = new KaeuferService(kaeuferRepository, apiKeyService, meterRegistry);
     }
 
     @Test
@@ -100,6 +104,8 @@ class KaeuferServiceTest {
         assertThat(result.getEmail()).isEqualTo(new Email(command.email()));
     }
 
+
+
     @Test
     void updateKaeuferEmail_should_throw_EntityNotFoundException_when_not_found() {
         String apiKey = "validApiKey";
@@ -108,6 +114,32 @@ class KaeuferServiceTest {
         when(kaeuferRepository.findById(any())).thenReturn(Optional.empty());
 
         assertThrows(EntityNotFoundException.class, () -> kaeuferService.updateKaeuferEmail(apiKey, command));
+    }
+
+
+    @Test
+    void can_update_kaeufer_adresse() {
+        String apiKey = "validApiKey";
+        var kaeufer = new Kaeufer();
+        Adresse adresse = new Adresse("Wien", "1000", "Waltenhofengasse", "5");
+        var command = new KaeuferUpdateAdresseCommand(1L,adresse);
+
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
+        when(kaeuferRepository.findById(any())).thenReturn(Optional.of(kaeufer));
+        when(kaeuferRepository.save(any(Kaeufer.class))).thenReturn(kaeufer);
+
+        var result = kaeuferService.updateKaeuferAdresse(apiKey, command);
+        assertThat(result.getAdresse()).isEqualTo(adresse);
+    }
+
+    @Test
+    void updateKaeuferAdresse_should_throw_EntityNotFoundException_when_not_found() {
+        String apiKey = "validApiKey";
+        var command = new KaeuferUpdateAdresseCommand(1L,new Adresse("Wien", "1000", "Waltenhofengasse", "5"));
+        when(apiKeyService.validateApiKey(apiKey)).thenReturn(Optional.of("validApiKey"));
+        when(kaeuferRepository.findById(any())).thenReturn(Optional.empty());
+
+        assertThrows(EntityNotFoundException.class, () -> kaeuferService.updateKaeuferAdresse(apiKey, command));
     }
 
 

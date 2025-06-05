@@ -47,8 +47,8 @@
             <td th:text="${k.id.id()}">1</td>
             <td th:text="${k.vorname}">Max</td>
             <td th:text="${k.nachname}">Mustermann</td>
-            <td th:text="${k.telefonnummer}">+43 1 2345678</td>
-            <td th:text="${k.email}">max@example.com</td>
+            <td th:text="${k.telefonnummer.value}">+43 1 2345678</td>
+            <td th:text="${k.email.value}">max@example.com</td>
             <td>
                 <!-- SHOW- und EDIT-Buttons -->
                 <a th:href="@{|/kaeufer/${k.id.id()}|}" class="btn btn-sm btn-info">

@@ -6,6 +6,8 @@ import com.example.ciuban_babatinca_pos.commands.MitarbeiterCommands.Mitarbeiter
 import com.example.ciuban_babatinca_pos.domain.*;
 import com.example.ciuban_babatinca_pos.persistence.MitarbeiterRepository;
 import com.example.ciuban_babatinca_pos.service.ApiKey.ApiKeyService;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.service.spi.ServiceException;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,10 +34,12 @@ class MitarbeiterServiceTest {
     private ApiKeyService apiKeyService;
 
     private MitarbeiterService mitarbeiterService;
+    private MeterRegistry meterRegistry;
 
     @BeforeEach
     void setUp() {
-        mitarbeiterService = new MitarbeiterService(mitarbeiterRepository, apiKeyService);
+        meterRegistry = new SimpleMeterRegistry();
+        mitarbeiterService = new MitarbeiterService(mitarbeiterRepository, apiKeyService, meterRegistry);
     }
 
     @Test
